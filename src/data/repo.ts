@@ -1,0 +1,244 @@
+import { and, desc, eq, gte, isNotNull, isNull, lte, sql } from "drizzle-orm";
+import { v7 as uuidv7 } from "uuid";
+import { getDb } from "@/db/client";
+import { lists, todos, type ListRow, type TodoRow } from "@/db/schema";
+import { toIsoDate } from "@/domain/dates";
+import type { DayCount, IsoDate, Todo, TodoList } from "@/domain/types";
+
+/**
+ * 数据网关。UI 只认这个对象，永远不直接拼 SQL。
+ *
+ * 刻意偏"薄"：只做读写，不做业务判断（那些在 src/domain 里，可以单测）。
+ * 数据量是自用级别，所以「今天/全部/以后」这些视图在内存里算，而不是每种视图一条 SQL。
+ */
+
+export interface NewTodoInput {
+  title: string;
+  listId?: string | null;
+  dueAt?: IsoDate | null;
+  scheduledFor?: IsoDate | null;
+  notes?: string | null;
+}
+
+export type TodoPatch = Partial<
+  Pick<Todo, "title" | "notes" | "listId" | "dueAt" | "scheduledFor">
+>;
+
+export interface Repo {
+  lists(): Promise<TodoList[]>;
+  openTodos(): Promise<Todo[]>;
+  doneTodos(limit?: number): Promise<Todo[]>;
+  heatmap(from: IsoDate, to: IsoDate): Promise<DayCount[]>;
+  create(input: NewTodoInput): Promise<string>;
+  update(id: string, patch: TodoPatch): Promise<void>;
+  complete(id: string): Promise<void>;
+  uncomplete(id: string): Promise<void>;
+  remove(id: string): Promise<void>;
+  restore(id: string): Promise<void>;
+  setScheduled(id: string, date: IsoDate | null): Promise<void>;
+  createList(name: string): Promise<void>;
+}
+
+function toTodo(row: TodoRow): Todo {
+  return {
+    id: row.id,
+    listId: row.listId,
+    parentId: row.parentId,
+    title: row.title,
+    notes: row.notes,
+    status: row.status,
+    dueAt: row.dueAt,
+    scheduledFor: row.scheduledFor,
+    position: row.position,
+    createdAt: row.createdAt,
+    completedAt: row.completedAt,
+    updatedAt: row.updatedAt,
+    deletedAt: row.deletedAt,
+  };
+}
+
+function toList(row: ListRow): TodoList {
+  return {
+    id: row.id,
+    name: row.name,
+    position: row.position,
+    isInbox: row.isInbox,
+    createdAt: row.createdAt,
+  };
+}
+
+/** 同一分组内的下一个位置。 */
+async function nextPosition(database: Awaited<ReturnType<typeof getDb>>, scheduledFor?: IsoDate) {
+  const condition = scheduledFor
+    ? and(eq(todos.scheduledFor, scheduledFor), eq(todos.status, "open"))
+    : undefined;
+
+  const query = database
+    .select({ max: sql<number>`coalesce(max(${todos.position}), 0)` })
+    .from(todos);
+
+  const [row] = condition ? await query.where(condition) : await query;
+  return Number(row?.max ?? 0) + 1;
+}
+
+export const repo: Repo = {
+  async lists() {
+    const db = await getDb();
+    const rows = await db.select().from(lists).orderBy(lists.position, lists.createdAt);
+    return rows.map(toList);
+  },
+
+  async openTodos() {
+    const db = await getDb();
+    const rows = await db
+      .select()
+      .from(todos)
+      .where(and(eq(todos.status, "open"), isNull(todos.deletedAt)));
+    return rows.map(toTodo);
+  },
+
+  async doneTodos(limit = 400) {
+    const db = await getDb();
+    const rows = await db
+      .select()
+      .from(todos)
+      .where(and(eq(todos.status, "done"), isNull(todos.deletedAt)))
+      .orderBy(desc(todos.completedAt))
+      .limit(limit);
+    return rows.map(toTodo);
+  },
+
+  async heatmap(from: IsoDate, to: IsoDate) {
+    const db = await getDb();
+    const rows = await db
+      .select({ date: todos.completedOn, count: sql<number>`count(*)` })
+      .from(todos)
+      .where(
+        and(
+          isNotNull(todos.completedOn),
+          isNull(todos.deletedAt),
+          gte(todos.completedOn, from),
+          lte(todos.completedOn, to),
+        ),
+      )
+      .groupBy(todos.completedOn);
+
+    return rows
+      .filter((row): row is { date: string; count: number } => row.date !== null)
+      .map((row) => ({ date: row.date, count: Number(row.count) }));
+  },
+
+  async create(input) {
+    const db = await getDb();
+    const id = uuidv7();
+    const now = new Date().toISOString();
+    const position = await nextPosition(db, input.scheduledFor ?? undefined);
+
+    await db.insert(todos).values({
+      id,
+      title: input.title.trim(),
+      listId: input.listId ?? null,
+      notes: input.notes ?? null,
+      status: "open",
+      dueAt: input.dueAt ?? null,
+      scheduledFor: input.scheduledFor ?? null,
+      position,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    return id;
+  },
+
+  async update(id, patch) {
+    const db = await getDb();
+    const values: Partial<TodoRow> = { updatedAt: new Date().toISOString() };
+
+    if (patch.title !== undefined) values.title = patch.title.trim();
+    if (patch.notes !== undefined) values.notes = patch.notes;
+    if (patch.listId !== undefined) values.listId = patch.listId;
+    if (patch.dueAt !== undefined) values.dueAt = patch.dueAt;
+    if (patch.scheduledFor !== undefined) values.scheduledFor = patch.scheduledFor;
+
+    await db.update(todos).set(values).where(eq(todos.id, id));
+  },
+
+  async complete(id) {
+    const db = await getDb();
+    const now = new Date();
+    const stamp = now.toISOString();
+
+    await db
+      .update(todos)
+      .set({
+        status: "done",
+        completedAt: stamp,
+        completedOn: toIsoDate(now),
+        updatedAt: stamp,
+      })
+      .where(eq(todos.id, id));
+  },
+
+  async uncomplete(id) {
+    const db = await getDb();
+    await db
+      .update(todos)
+      .set({
+        status: "open",
+        completedAt: null,
+        completedOn: null,
+        updatedAt: new Date().toISOString(),
+      })
+      .where(eq(todos.id, id));
+  },
+
+  async remove(id) {
+    const db = await getDb();
+    await db
+      .update(todos)
+      .set({ deletedAt: new Date().toISOString(), updatedAt: new Date().toISOString() })
+      .where(eq(todos.id, id));
+  },
+
+  async restore(id) {
+    const db = await getDb();
+    await db
+      .update(todos)
+      .set({ deletedAt: null, updatedAt: new Date().toISOString() })
+      .where(eq(todos.id, id));
+  },
+
+  async setScheduled(id, date) {
+    const db = await getDb();
+    const stamp = new Date().toISOString();
+
+    if (date === null) {
+      await db
+        .update(todos)
+        .set({ scheduledFor: null, updatedAt: stamp })
+        .where(eq(todos.id, id));
+      return;
+    }
+
+    const position = await nextPosition(db, date);
+    await db
+      .update(todos)
+      .set({ scheduledFor: date, position, updatedAt: stamp })
+      .where(eq(todos.id, id));
+  },
+
+  async createList(name) {
+    const db = await getDb();
+    const [row] = await db
+      .select({ max: sql<number>`coalesce(max(${lists.position}), 0)` })
+      .from(lists);
+
+    await db.insert(lists).values({
+      id: uuidv7(),
+      name: name.trim(),
+      position: Number(row?.max ?? 0) + 1,
+      isInbox: false,
+      createdAt: new Date().toISOString(),
+    });
+  },
+};
