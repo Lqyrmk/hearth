@@ -1,0 +1,76 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { listen } from "@tauri-apps/api/event";
+import { useEffect } from "react";
+import { DetailDrawer } from "@/components/DetailDrawer";
+import { QuickAdd } from "@/components/QuickAdd";
+import { Sidebar } from "@/components/Sidebar";
+import { TitleBar } from "@/components/TitleBar";
+import { Toasts } from "@/components/Toasts";
+import { useGlobalKeys } from "@/hooks/useGlobalKeys";
+import { todayIso } from "@/domain/dates";
+import { watchSystemTheme } from "@/lib/theme";
+import { useUi } from "@/stores/ui";
+import { AllView } from "@/views/AllView";
+import { DoneView } from "@/views/DoneView";
+import { LaterView } from "@/views/LaterView";
+import { StatsView } from "@/views/StatsView";
+import { TodayView } from "@/views/TodayView";
+
+export function App() {
+  const view = useUi((state) => state.view);
+  const listFilter = useUi((state) => state.listFilter);
+  const queryClient = useQueryClient();
+
+  useGlobalKeys();
+
+  // 跟随系统明暗
+  useEffect(() => watchSystemTheme(), []);
+
+  // 捕获窗口写入后，主窗口需要刷新（两个窗口各有一个 QueryClient）
+  useEffect(() => {
+    const pending = listen("hearth:changed", () => {
+      void queryClient.invalidateQueries({ queryKey: ["todos"] });
+      void queryClient.invalidateQueries({ queryKey: ["heatmap"] });
+    });
+
+    return () => {
+      void pending.then((unlisten) => unlisten());
+    };
+  }, [queryClient]);
+
+  const today = todayIso();
+
+  return (
+    <div className="flex h-full w-full overflow-hidden bg-bg text-ink">
+      <Sidebar />
+
+      <main className="relative flex min-w-0 flex-1 flex-col">
+        <TitleBar />
+
+        {/* 自绘标题栏的拖拽区 */}
+        <div data-tauri-drag-region className="h-11 shrink-0" />
+
+        <div className="flex-1 overflow-y-auto">
+          <div className="mx-auto w-full max-w-[720px] px-7 pb-6">
+            {view === "today" ? <TodayView /> : null}
+            {view === "all" ? <AllView /> : null}
+            {view === "later" ? <LaterView /> : null}
+            {view === "done" ? <DoneView /> : null}
+            {view === "stats" ? <StatsView /> : null}
+          </div>
+        </div>
+
+        {view === "today" || view === "all" ? (
+          <div className="shrink-0">
+            <div className="mx-auto w-full max-w-[720px] px-7">
+              <QuickAdd scheduledFor={view === "today" ? today : null} listId={listFilter} />
+            </div>
+          </div>
+        ) : null}
+      </main>
+
+      <DetailDrawer />
+      <Toasts />
+    </div>
+  );
+}

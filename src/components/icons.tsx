@@ -1,0 +1,117 @@
+import type { SVGProps } from "react";
+
+type IconProps = SVGProps<SVGSVGElement>;
+
+function base(props: IconProps) {
+  return {
+    viewBox: "0 0 16 16",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.4,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    ...props,
+  };
+}
+
+export function IconPlus(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M8 3.5v9M3.5 8h9" />
+    </svg>
+  );
+}
+
+export function IconMinus(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3.5 8h9" />
+    </svg>
+  );
+}
+
+export function IconSquare(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="4" y="4" width="8" height="8" rx="1.2" />
+    </svg>
+  );
+}
+
+export function IconRestore(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="4" y="4" width="8" height="8" rx="1.2" />
+      <rect x="2.2" y="2.2" width="8" height="8" rx="1.2" />
+    </svg>
+  );
+}
+
+export function IconClose(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4 4l8 8M12 4l-8 8" />
+    </svg>
+  );
+}
+
+export function IconCalendar(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="2.5" y="3.5" width="11" height="10" rx="2" />
+      <path d="M2.5 6.5h11M5.5 2.5v2M10.5 2.5v2" />
+    </svg>
+  );
+}
+
+export function IconChevronRight(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M6.5 4.5 10 8l-3.5 3.5" />
+    </svg>
+  );
+}
+
+export function IconSun(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="8" cy="8" r="3" />
+      <path d="M8 1.6v1.2M8 13.2v1.2M1.6 8h1.2M13.2 8h1.2M3.5 3.5l.9.9M11.6 11.6l.9.9M12.5 3.5l-.9.9M4.4 11.6l-.9.9" />
+    </svg>
+  );
+}
+
+export function IconMoon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M13 9.4A5.2 5.2 0 0 1 6.6 3a5.2 5.2 0 1 0 6.4 6.4Z" />
+    </svg>
+  );
+}
+
+export function IconMonitor(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="2" y="3" width="12" height="8" rx="1.6" />
+      <path d="M6 13h4M8 11v2" />
+    </svg>
+  );
+}
+
+export function IconTrash(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3.2 4.5h9.6M6.4 4.5V3.2h3.2v1.3M4.6 4.5l.6 8.3h5.6l.6-8.3" />
+    </svg>
+  );
+}
+
+/** 品牌符号：一小簇火苗。 */
+export function IconFlame(props: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="currentColor" {...props}>
+      <path d="M8.1 1.4c.9 1.6.4 2.7-.4 3.8-.8 1-1.8 2-1.8 3.6 0 1 .5 1.8 1.2 2.3-.2-1.3.3-2.3 1.2-3.1.2 1.2 1 1.8 1.7 2.4.6.5 1 1 1 1.9 0 .4-.1.8-.3 1.1 1.6-.6 2.8-2.2 2.8-4.1 0-3.6-3.3-5.1-5.4-7.9Z" />
+      <path d="M5.3 12.8a3.3 3.3 0 0 0 5.9.9c-1.3.4-2.6-.2-3.1-1.4-.3-.7-.2-1.4.1-2-.9.4-2.9 1.6-2.9 2.5Z" opacity=".55" />
+    </svg>
+  );
+}

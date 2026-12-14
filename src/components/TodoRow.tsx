@@ -1,0 +1,67 @@
+import { Checkbox } from "@/components/Checkbox";
+import { dueTone } from "@/domain/due";
+import { formatDue } from "@/domain/dates";
+import type { IsoDate, Todo } from "@/domain/types";
+import { cn } from "@/lib/cn";
+
+interface TodoRowProps {
+  todo: Todo;
+  today: IsoDate;
+  selected: boolean;
+  listName?: string | null;
+  onSelect: () => void;
+  onToggle: (done: boolean) => void;
+}
+
+export function TodoRow({
+  todo,
+  today,
+  selected,
+  listName,
+  onSelect,
+  onToggle,
+}: TodoRowProps) {
+  const tone = dueTone(todo.dueAt, today);
+
+  return (
+    <div
+      role="button"
+      tabIndex={-1}
+      onClick={onSelect}
+      className={cn(
+        "group flex cursor-default items-start gap-3 rounded-lg px-3 py-[9px] transition-colors duration-150",
+        selected ? "bg-surface ring-1 ring-line" : "hover:bg-surface/55",
+      )}
+    >
+      <Checkbox checked={todo.status === "done"} onChange={onToggle} label={todo.title} />
+
+      <span
+        className={cn(
+          "line-clamp-2 min-w-0 flex-1 pt-px text-[13.5px] leading-[1.5] break-words",
+          todo.status === "done" ? "text-ink-faint line-through decoration-line-strong" : "text-ink",
+        )}
+      >
+        {todo.title}
+      </span>
+
+      <span className="flex shrink-0 items-center gap-2 pt-[3px]">
+        {todo.dueAt ? (
+          <span
+            className={cn(
+              "tnum rounded-[4px] px-1.5 text-[11px] leading-[18px] tracking-tight",
+              tone === "overdue" && "bg-danger/10 text-danger",
+              tone === "today" && "bg-ember-soft text-ember",
+              tone === "upcoming" && "text-ink-faint",
+            )}
+          >
+            {formatDue(todo.dueAt, today)}
+          </span>
+        ) : null}
+
+        {listName ? (
+          <span className="max-w-[84px] truncate text-[11px] text-ink-faint">{listName}</span>
+        ) : null}
+      </span>
+    </div>
+  );
+}
