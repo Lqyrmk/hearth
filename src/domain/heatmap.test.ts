@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { addDays } from "@/domain/dates";
+import { bestStreak, buildHeatmap, currentStreak, levelFor } from "@/domain/heatmap";
+import type { DayCount } from "@/domain/types";
+
+describe("levelFor", () => {
+  it("uses fixed buckets so colour meaning does not drift", () => {
+    expect(levelFor(0)).toBe(0);
+    expect(levelFor(1)).toBe(1);
+    expect(levelFor(2)).toBe(2);
+    expect(levelFor(3)).toBe(2);
+    expect(levelFor(4)).toBe(3);
+    expect(levelFor(6)).toBe(4);
+    expect(levelFor(99)).toBe(4);
+  });
+});
+
+describe("buildHeatmap", () => {
+  // 2026-12-14 是周一，取正好四周
+  const FROM = "2026-12-14";
+  const TO = addDays(FROM, 27);
+  const TODAY = "2026-12-20";
+
+  it("builds a full rectangle of weeks starting on Monday", () => {
+    const model = buildHeatmap([], FROM, TO, TODAY);
+
+    expect(model.weeks).toHaveLength(4);
+    for (const week of model.weeks) {
+      expect(week.cells).toHaveLength(7);
+    }
+    expect(model.weeks[0]?.cells[0]?.date).toBe(FROM);
+    expect(model.weeks[3]?.cells[6]?.date).toBe(TO);
+  });
+
+  it("pads the leading week with out-of-range cells", () => {
+    // 从周三开始，首周前两格（周一、周二）应在区间外
+    const model = buildHeatmap([], "2026-12-16", "2026-12-20", TODAY);
+    const firstWeek = model.weeks[0];
+
+    expect(firstWeek?.cells[0]?.inRange).toBe(false);
+    expect(firstWeek?.cells[1]?.inRange).toBe(false);
+    expect(firstWeek?.cells[2]?.inRange).toBe(true);
+  });
+
+  it("maps counts onto cells and sums only in-range days", () => {
+    const counts: DayCount[] = [
+      { date: "2026-12-15", count: 3 },
+      { date: "2026-12-10", count: 9 }, // 区间外，不计入
+    ];
+    const model = buildHeatmap(counts, FROM, TO, TODAY);
+
+    const cell = model.weeks[0]?.cells[1];
+    expect(cell?.count).toBe(3);
+    expect(cell?.level).toBe(2);
+    expect(model.total).toBe(3);
+    expect(model.activeDays).toBe(1);
+  });
+});
+
+describe("currentStreak", () => {
+  const map = (dates: string[]) => new Map(dates.map((date) => [date, 1]));
+
+  it("counts back from today", () => {
+    expect(currentStreak(map(["2026-12-14", "2026-12-13", "2026-12-12"]), "2026-12-14")).toBe(3);
+  });
+
+  it("does not break when today is still empty", () => {
+    expect(currentStreak(map(["2026-12-13", "2026-12-12"]), "2026-12-14")).toBe(2);
+  });
+
+  it("stops at the first gap", () => {
+    expect(currentStreak(map(["2026-12-14", "2026-12-12"]), "2026-12-14")).toBe(1);
+  });
+
+  it("is zero without any completion", () => {
+    expect(currentStreak(map([]), "2026-12-14")).toBe(0);
+  });
+});
+
+describe("bestStreak", () => {
+  it("finds the longest run anywhere", () => {
+    const counts: DayCount[] = [
+      { date: "2026-12-01", count: 1 },
+      { date: "2026-12-02", count: 2 },
+      { date: "2026-12-03", count: 1 },
+      { date: "2026-12-10", count: 1 },
+    ];
+    expect(bestStreak(counts)).toBe(3);
+  });
+
+  it("is zero when empty", () => {
+    expect(bestStreak([])).toBe(0);
+  });
+});

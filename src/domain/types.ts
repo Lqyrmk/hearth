@@ -1,0 +1,73 @@
+/** 只到天的日期，形如 "2026-12-14"。全程本地时区，不做 UTC 换算。 */
+export type IsoDate = string;
+
+/** ISO 时间戳，用于 created_at / completed_at。 */
+export type IsoInstant = string;
+
+export type TodoStatus = "open" | "done";
+
+export interface TodoList {
+  id: string;
+  name: string;
+  position: number;
+  /** 预留给以后的 Inbox；v1 恒为 false */
+  isInbox: boolean;
+  createdAt: IsoInstant;
+}
+
+export interface Todo {
+  id: string;
+  listId: string | null;
+  /** 预留给子任务；v1 恒为 null */
+  parentId: string | null;
+  title: string;
+  notes: string | null;
+  status: TodoStatus;
+  /** 外部约束：什么时候必须完成 */
+  dueAt: IsoDate | null;
+  /** 我自己的安排：打算哪天做 */
+  scheduledFor: IsoDate | null;
+  position: number;
+  createdAt: IsoInstant;
+  completedAt: IsoInstant | null;
+  updatedAt: IsoInstant;
+  deletedAt: IsoInstant | null;
+}
+
+/** 「今天」视图的三段结构，顺序即渲染顺序。 */
+export interface TodayView {
+  /** 以前安排过但没做完的 */
+  leftovers: Todo[];
+  /** 今天主动排的 */
+  scheduled: Todo[];
+  /** 今天或更早到期、但没有手动排进今天的 */
+  due: Todo[];
+}
+
+export interface DayCount {
+  date: IsoDate;
+  count: number;
+}
+
+export type HeatLevel = 0 | 1 | 2 | 3 | 4;
+
+export interface HeatCell {
+  date: IsoDate;
+  count: number;
+  level: HeatLevel;
+  /** 是否落在查询区间内（区间外的格子只用来补齐首尾周） */
+  inRange: boolean;
+}
+
+export interface HeatWeek {
+  start: IsoDate;
+  cells: HeatCell[];
+}
+
+export interface Heatmap {
+  weeks: HeatWeek[];
+  total: number;
+  activeDays: number;
+  currentStreak: number;
+  bestStreak: number;
+}
