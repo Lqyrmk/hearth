@@ -19,7 +19,7 @@ hearth is a personal desktop todo app built with Tauri 2, React 19, TypeScript a
 
 | Command | Purpose |
 |---|---|
-| `pnpm tauri dev` | Run the desktop app (Vite + Rust) |
+| `pnpm tauri dev` | Run the desktop app (Vite + Rust); automatically uses `src-tauri/tauri.dev.conf.json` via `scripts/tauri.mjs` |
 | `pnpm test` | Run domain unit tests (Vitest) |
 | `pnpm typecheck` | `tsc --noEmit` |
 | `pnpm build` | Type-check and build the frontend bundle |
@@ -61,7 +61,8 @@ Migrations and seeding must stay **safe under concurrency** (the main and captur
 - **Hotkey registration failure must not panic**: another app may already own `Ctrl+Shift+Space`; log the error and keep the main window fully usable.
 - **Closing the main window must exit the process** (`app.exit(0)`). The hidden capture window does not trigger Tauri's "all windows closed" exit path, so the process would otherwise stay alive invisibly.
 - **Transparent capture window**: both `<html>` and `<body>` in `capture.html` carry `class="capture"` and stay transparent; `tauri.conf.json` sets `transparent: true` and `shadow: false`. Rust hides the window when it loses focus.
-- **Both windows share one database file** (`sqlite:hearth.db`). WAL mode, `busy_timeout=5000` and `foreign_keys=ON` are set in `client.ts`; do not remove them.
+- **Both windows share one database file** (`sqlite:hearth.db`), resolved per app identifier. Dev (`pnpm tauri dev`) runs as `app.hearth.desktop.dev` through `src-tauri/tauri.dev.conf.json` + `scripts/tauri.mjs`, while `pnpm tauri build` stays on `app.hearth.desktop`, so dev and installed data are isolated. Do not remove either file or inject the dev config on `build`. WAL mode, `busy_timeout=5000` and `foreign_keys=ON` are set in `client.ts`; do not remove them.
+- **Tauri bundler ignores the Windows system proxy**: if `tauri build` stalls downloading WiX/NSIS, set `HTTP_PROXY`/`HTTPS_PROXY` for the command (e.g. `http://127.0.0.1:7897`), or use `--no-bundle` for the standalone exe only. The global hotkey is per process, so don't run dev and the installed app simultaneously.
 - **TypeScript has `noUncheckedIndexedAccess` enabled**: handle `undefined` before using indexed array or record access.
 - **Tailwind v4** has no `tailwind.config.js`. Tokens live in `@theme inline` and `:root`/`.dark` in `src/styles/index.css`. Use semantic colors (`bg-surface`, `text-ink`, `text-ember`, `border-line`, …) instead of hard-coded values.
 - The first-frame theme is chosen by inline scripts in `index.html` and `capture.html` before React mounts, to avoid a flash.

@@ -19,12 +19,26 @@ pnpm tauri dev
 
 首次会全量编译 Rust（几分钟），之后前端是热更新。
 
+开发模式使用独立的应用标识 `app.hearth.desktop.dev`（见 `src-tauri/tauri.dev.conf.json`，由 `scripts/tauri.mjs` 在 `dev` 时自动注入），数据库在 `%APPDATA%\app.hearth.desktop.dev\hearth.db`；安装版仍使用 `app.hearth.desktop`，两者数据互不影响。
+
 ```bash
 pnpm test        # domain 层单元测试
 pnpm typecheck   # tsc --noEmit
 pnpm build       # 前端产物（不含壳）
 pnpm tauri build # 出安装包
 ```
+
+> 打包时如果卡在下载 WiX / NSIS，是因为 Tauri 打包器不读取 Windows 系统代理。先设置代理环境变量再执行：
+>
+> ```powershell
+> $env:HTTP_PROXY='http://127.0.0.1:7897'
+> $env:HTTPS_PROXY='http://127.0.0.1:7897'
+> pnpm tauri build
+> ```
+>
+> 只需要免安装单文件时可用 `pnpm tauri build --no-bundle`，它会跳过打包工具下载。
+
+全局热键是进程级注册的，开发版和安装版不要同时运行，否则后启动的那个无法注册 `Ctrl+Shift+Space`。
 
 ## 改数据库结构
 
@@ -37,7 +51,12 @@ pnpm db:generate
 # 3. 应用启动时会自动执行 drizzle/*.sql（记在 _hearth_migrations 表里）
 ```
 
-数据库文件在 `%APPDATA%\app.hearth.desktop\hearth.db`，可以用任何 SQLite 工具直接打开查看。
+| 版本 | 应用标识 | 数据库 |
+|---|---|---|
+| 开发（`pnpm tauri dev`） | `app.hearth.desktop.dev` | `%APPDATA%\app.hearth.desktop.dev\hearth.db` |
+| 安装版 / 单文件 exe | `app.hearth.desktop` | `%APPDATA%\app.hearth.desktop\hearth.db` |
+
+两个数据库都可以用任何 SQLite 工具直接打开查看。
 
 ## 目录
 

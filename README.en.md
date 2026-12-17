@@ -19,12 +19,26 @@ pnpm tauri dev
 
 The first run compiles Rust from scratch (a few minutes); after that the frontend hot-reloads.
 
+Development runs under its own app identifier `app.hearth.desktop.dev` (`src-tauri/tauri.dev.conf.json`, injected automatically for `dev` by `scripts/tauri.mjs`), so its database lives at `%APPDATA%\app.hearth.desktop.dev\hearth.db`. The installed app keeps `app.hearth.desktop` and its own data; the two never mix.
+
 ```bash
 pnpm test        # domain unit tests
 pnpm typecheck   # tsc --noEmit
 pnpm build       # frontend bundle (without the shell)
 pnpm tauri build # installer
 ```
+
+> If the build hangs while downloading WiX / NSIS, it is because the Tauri bundler ignores the Windows system proxy. Set proxy environment variables first:
+>
+> ```powershell
+> $env:HTTP_PROXY='http://127.0.0.1:7897'
+> $env:HTTPS_PROXY='http://127.0.0.1:7897'
+> pnpm tauri build
+> ```
+>
+> Use `pnpm tauri build --no-bundle` to produce only the standalone executable and skip the installer tool download.
+
+The global hotkey is registered per process: do not run the dev build and the installed app at the same time, or the one started later cannot register `Ctrl+Shift+Space`.
 
 ## Changing the database schema
 
@@ -37,7 +51,12 @@ pnpm db:generate
 # 3. drizzle/*.sql is applied automatically at startup (tracked in _hearth_migrations)
 ```
 
-The database file lives at `%APPDATA%\app.hearth.desktop\hearth.db` and can be opened with any SQLite tool.
+| Variant | App identifier | Database |
+|---|---|---|
+| Dev (`pnpm tauri dev`) | `app.hearth.desktop.dev` | `%APPDATA%\app.hearth.desktop.dev\hearth.db` |
+| Installed app / standalone exe | `app.hearth.desktop` | `%APPDATA%\app.hearth.desktop\hearth.db` |
+
+Both database files can be opened with any SQLite tool.
 
 ## Project layout
 
