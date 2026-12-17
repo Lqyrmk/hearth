@@ -9,25 +9,40 @@ const GAP = 2;
  * 52 周网格。颜色是固定档位，不随数据量漂移。
  * 格子宽度由容器等分（不是固定 px）：最小窗口 840 宽时也能完整放下，
  * 默认 1080 宽时格子自然变大，不必写断点。
+ *
+ * 月份标签必须和下方格子共用同一套列模板，并各自只跨「到下一个标签为止」的列：
+ * 早先固定 span 4 会让第一个标签（去年的 12 月）和第二个标签重叠，被 grid 自动挤到上一行。
  */
 export function Heatmap({ heatmap }: { heatmap: HeatmapModel }) {
-  const labels = useMemo(() => monthLabels(heatmap.weeks), [heatmap.weeks]);
   const columns = heatmap.weeks.length;
   const template = `repeat(${columns}, minmax(0, 1fr))`;
 
+  /** 标签太窄时宁可留白，也不让两个月份挤在一起（例如区间起点落在 12 月下旬时）。 */
+  const MIN_LABEL_SPAN = 3;
+
+  const marks = useMemo(() => {
+    const labels = monthLabels(heatmap.weeks);
+    return labels
+      .map((mark, index) => {
+        const next = labels[index + 1]?.index ?? columns;
+        return { ...mark, span: Math.max(1, next - mark.index) };
+      })
+      .filter((mark) => mark.span >= MIN_LABEL_SPAN);
+  }, [heatmap.weeks, columns]);
+
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex gap-1.5">
-        <span className="w-[14px] shrink-0" aria-hidden />
+    <div className="flex flex-col gap-2.5">
+      <div className="flex items-end gap-1.5">
+        <span className="w-4 shrink-0" aria-hidden />
         <div
-          className="grid h-[13px] flex-1"
+          className="grid h-4 flex-1 items-end"
           style={{ gridTemplateColumns: template, columnGap: GAP }}
         >
-          {labels.map(({ index, label }) => (
+          {marks.map(({ index, label, span }) => (
             <span
               key={`${label}-${index}`}
-              className="whitespace-nowrap text-[10px] leading-none text-ink-faint"
-              style={{ gridColumn: `${index + 1} / span 4` }}
+              className="min-w-0 overflow-hidden whitespace-nowrap text-[10.5px] font-medium leading-none text-ink-faint"
+              style={{ gridColumn: `${index + 1} / span ${span}` }}
             >
               {label}
             </span>
@@ -37,14 +52,14 @@ export function Heatmap({ heatmap }: { heatmap: HeatmapModel }) {
 
       <div className="flex gap-1.5">
         <div
-          className="grid w-[14px] shrink-0"
-          style={{ gridTemplateRows: "repeat(7, 1fr)" }}
+          className="grid w-4 shrink-0 text-[9.5px] text-ink-faint"
+          style={{ gridTemplateRows: "repeat(7, minmax(0, 1fr))", rowGap: GAP }}
           aria-hidden
         >
           {["一", "二", "三", "四", "五", "六", "日"].map((label, index) => (
             <span
               key={label}
-              className="flex items-center justify-end pr-0.5 text-[9px] leading-none text-ink-faint"
+              className="flex items-center justify-end pr-0.5 leading-none"
             >
               {index % 2 === 0 ? label : ""}
             </span>
@@ -65,7 +80,7 @@ export function Heatmap({ heatmap }: { heatmap: HeatmapModel }) {
             week.cells.map((cell) => (
               <div
                 key={cell.date}
-                className="heat-cell aspect-square w-full rounded-[2px] transition-opacity"
+                className="heat-cell aspect-square w-full rounded-[3px] transition-opacity"
                 style={{
                   background: `var(--heat-${cell.level})`,
                   opacity: cell.inRange ? 1 : 0.25,

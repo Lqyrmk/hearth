@@ -89,20 +89,23 @@ export function bestStreak(counts: DayCount[]): number {
   return best;
 }
 
+/**
+ * 月份标签放在包含每月 1 号的那一列；区间开头不足一个月的首周补一个初始标签。
+ * 返回的列号严格递增，组件据此按「到下一个标签为止」计算跨列，标签之间不会重叠换行。
+ */
 export function monthLabels(weeks: HeatWeek[]): { index: number; label: string }[] {
   const labels: { index: number; label: string }[] = [];
-  let lastMonth = -1;
 
   weeks.forEach((week, index) => {
-    const firstCell = week.cells[0];
-    if (!firstCell) return;
-    const month = Number(firstCell.date.slice(5, 7));
-    if (month !== lastMonth) {
-      // 同一格子里已经有标签就跳过，避免首尾挤在一起
-      if (labels.length === 0 || index - (labels[labels.length - 1]?.index ?? 0) >= 2) {
-        labels.push({ index, label: `${month}月` });
-        lastMonth = month;
-      }
+    const dayOne = week.cells.find((cell) => cell.inRange && cell.date.endsWith("-01"));
+    if (dayOne) {
+      labels.push({ index, label: `${Number(dayOne.date.slice(5, 7))}月` });
+      return;
+    }
+
+    if (index === 0) {
+      const first = week.cells.find((cell) => cell.inRange);
+      if (first) labels.push({ index: 0, label: `${Number(first.date.slice(5, 7))}月` });
     }
   });
 

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "@/domain/dates";
-import { bestStreak, buildHeatmap, currentStreak, levelFor } from "@/domain/heatmap";
+import {
+  bestStreak,
+  buildHeatmap,
+  currentStreak,
+  levelFor,
+  monthLabels,
+} from "@/domain/heatmap";
 import type { DayCount } from "@/domain/types";
 
 describe("levelFor", () => {
@@ -54,6 +60,29 @@ describe("buildHeatmap", () => {
     expect(cell?.level).toBe(2);
     expect(model.total).toBe(3);
     expect(model.activeDays).toBe(1);
+  });
+});
+
+describe("monthLabels", () => {
+  it("anchors each label to the week containing the 1st and keeps indexes increasing", () => {
+    // 与 StatsView 相同的 52 周区间：2025-12-18 ~ 2026-12-17
+    const model = buildHeatmap([], "2025-12-18", "2026-12-17", "2026-12-17");
+    const labels = monthLabels(model.weeks);
+
+    expect(labels).toHaveLength(13);
+    expect(labels[0]).toEqual({ index: 0, label: "12月" });
+    expect(labels[1]).toEqual({ index: 2, label: "1月" });
+    expect(labels[labels.length - 1]).toEqual({ index: 50, label: "12月" });
+
+    for (let i = 1; i < labels.length; i += 1) {
+      expect(labels[i]?.index).toBeGreaterThan(labels[i - 1]?.index ?? -1);
+    }
+  });
+
+  it("does not add a duplicate edge label when the range starts inside a month-start week", () => {
+    // 2025-12-29 周一那一周同时包含 1 月 1 日，只标 1 月
+    const model = buildHeatmap([], "2025-12-29", "2026-01-11", "2026-01-11");
+    expect(monthLabels(model.weeks)).toEqual([{ index: 0, label: "1月" }]);
   });
 });
 

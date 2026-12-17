@@ -31,9 +31,14 @@ export function StatsView() {
         <Stat label="活跃天数" value={model.activeDays} unit="天" />
       </div>
 
-      <div className="mt-6 rounded-xl border border-line bg-surface/60 p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <span className="text-[11.5px] text-ink-soft">热力图</span>
+      <div className="mt-6 rounded-xl border border-line bg-surface/60 p-4 sm:p-5">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="flex items-baseline gap-2">
+            <span className="text-[11.5px] text-ink-soft">热力图</span>
+            <span className="tnum text-[10.5px] text-ink-faint">
+              {from.slice(0, 4)}.{from.slice(5, 7)} – {today.slice(0, 4)}.{today.slice(5, 7)}
+            </span>
+          </div>
           <HeatLegend />
         </div>
         <Heatmap heatmap={model} />
