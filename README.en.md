@@ -4,6 +4,8 @@ English | [中文](./README.md)
 
 A personal todo list. The idea is simple: Markdown works for notes, but you still need something that answers **"have I been making progress lately?"** — so hearth comes with a 52-week activity heatmap: every todo created or completed adds one mark to that day.
 
+When you complete a todo whose planned day or deadline is already in the past, hearth asks whether it was **completed late** (recorded as completed today) or **completed on time** (backfilled to the planned day, or to the deadline when the planned day is not in the past). Whichever day you pick is both the day counted in the heatmap and the day the todo is filed under in the Done list.
+
 - Shell: [Tauri 2](https://tauri.app) (Rust only handles windows and the global hotkey, under 70 lines)
 - UI: React 19 + TypeScript + Vite + Tailwind v4
 - Data: SQLite (embedded through `tauri-plugin-sql`; no database to install)

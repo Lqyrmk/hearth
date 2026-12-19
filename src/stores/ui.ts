@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { v7 as uuidv7 } from "uuid";
+import type { IsoDate } from "@/domain/types";
 
 export type ViewKey = "today" | "all" | "later" | "done" | "stats";
 
@@ -7,6 +8,15 @@ export interface Toast {
   id: string;
   message: string;
   action?: { label: string; run: () => void };
+}
+
+/** 完成已过安排日/截止日的条目时，等用户选「逾期完成」还是「正常完成」。 */
+export interface CompletionPrompt {
+  todoId: string;
+  title: string;
+  today: IsoDate;
+  backfillDate: IsoDate;
+  overdue: boolean;
 }
 
 interface UiState {
@@ -28,6 +38,11 @@ interface UiState {
   /** 当前视图里可见的行，供 J/K 导航使用 */
   visibleIds: string[];
   setVisibleIds: (ids: string[]) => void;
+
+  /** 非空时弹窗询问完成日期；弹窗开着时全局快捷键让位 */
+  completionPrompt: CompletionPrompt | null;
+  askCompletion: (prompt: CompletionPrompt) => void;
+  dismissCompletion: () => void;
 
   toasts: Toast[];
   toast: (message: string, action?: Toast["action"]) => void;
@@ -56,6 +71,10 @@ export const useUi = create<UiState>((set) => ({
   visibleIds: [],
   setVisibleIds: (ids) =>
     set((state) => (sameIds(state.visibleIds, ids) ? state : { visibleIds: ids })),
+
+  completionPrompt: null,
+  askCompletion: (completionPrompt) => set({ completionPrompt }),
+  dismissCompletion: () => set({ completionPrompt: null }),
 
   toasts: [],
 

@@ -2,6 +2,7 @@ import { and, desc, eq, gte, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 import { getDb } from "@/db/client";
 import { lists, todos, type ListRow, type TodoRow } from "@/db/schema";
+import { completionTimestampFor } from "@/domain/completion";
 import { toIsoDate } from "@/domain/dates";
 import type { DayCount, IsoDate, Todo, TodoList } from "@/domain/types";
 
@@ -31,7 +32,7 @@ export interface Repo {
   heatmap(from: IsoDate, to: IsoDate): Promise<DayCount[]>;
   create(input: NewTodoInput): Promise<string>;
   update(id: string, patch: TodoPatch): Promise<void>;
-  complete(id: string): Promise<void>;
+  complete(id: string, completedOn?: IsoDate | null): Promise<void>;
   uncomplete(id: string): Promise<void>;
   remove(id: string): Promise<void>;
   restore(id: string): Promise<void>;
@@ -188,18 +189,21 @@ export const repo: Repo = {
     await db.update(todos).set(values).where(eq(todos.id, id));
   },
 
-  async complete(id) {
+  async complete(id, completedOn) {
     const db = await getDb();
     const now = new Date();
-    const stamp = now.toISOString();
+    // 选择过去某天补记时，completed_at 也回填到那天的点击时刻，
+    // 不只是热力图（completed_on）计数；「已完成」列表因此也归到所选日期。
+    const on = completedOn ?? toIsoDate(now);
+    const stamp = completionTimestampFor(on, now);
 
     await db
       .update(todos)
       .set({
         status: "done",
         completedAt: stamp,
-        completedOn: toIsoDate(now),
-        updatedAt: stamp,
+        completedOn: on,
+        updatedAt: now.toISOString(),
       })
       .where(eq(todos.id, id));
   },

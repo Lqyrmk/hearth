@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { listen } from "@tauri-apps/api/event";
 import { useEffect } from "react";
+import { CompletionDialog } from "@/components/CompletionDialog";
 import { DetailDrawer } from "@/components/DetailDrawer";
 import { QuickAdd } from "@/components/QuickAdd";
 import { Sidebar } from "@/components/Sidebar";
@@ -70,6 +71,7 @@ export function App() {
       </main>
 
       <DetailDrawer />
+      <CompletionDialog />
       <Toasts />
     </div>
   );

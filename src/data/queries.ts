@@ -57,8 +57,15 @@ export function useToggleTodo() {
   const refresh = useRefresh();
 
   return useMutation({
-    mutationFn: ({ id, done }: { id: string; done: boolean }) =>
-      done ? repo.complete(id) : repo.uncomplete(id),
+    mutationFn: ({
+      id,
+      done,
+      completedOn,
+    }: {
+      id: string;
+      done: boolean;
+      completedOn?: IsoDate | null;
+    }) => (done ? repo.complete(id, completedOn) : repo.uncomplete(id)),
 
     onMutate: async ({ id, done }) => {
       await queryClient.cancelQueries({ queryKey: qk.open });

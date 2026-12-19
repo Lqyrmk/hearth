@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useDeleteTodo, useRestoreTodo, useSetScheduled, useToggleTodo, qk } from "@/data/queries";
 import { todayIso } from "@/domain/dates";
 import type { Todo } from "@/domain/types";
+import { useRequestCompletion } from "@/hooks/useRequestCompletion";
 import { useUi } from "@/stores/ui";
 
 /**
@@ -12,6 +13,7 @@ import { useUi } from "@/stores/ui";
 export function useGlobalKeys() {
   const queryClient = useQueryClient();
   const toggle = useToggleTodo();
+  const requestCompletion = useRequestCompletion();
   const setScheduled = useSetScheduled();
   const removeTodo = useDeleteTodo();
   const restoreTodo = useRestoreTodo();
@@ -28,6 +30,9 @@ export function useGlobalKeys() {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
 
       const state = useUi.getState();
+
+      // 完成日期弹窗开着时，键盘只交给弹窗（按钮、Esc 取消）。
+      if (state.completionPrompt) return;
 
       // 详情抽屉开着时，键盘交给抽屉：不要隔着它改动背后的列表
       if (state.detailId) return;
@@ -77,8 +82,14 @@ export function useGlobalKeys() {
           const hit = lookup(state.selectedId);
           if (!hit) break;
 
+          // 已过安排日/截止日：先弹窗问完成日期，确认后由弹窗完成并给撤销提示。
+          if (!hit.done && requestCompletion(hit.todo)) {
+            event.preventDefault();
+            break;
+          }
+
           toggle.mutate(
-            { id: hit.todo.id, done: !hit.done },
+            { id: hit.todo.id, done: !hit.done, completedOn: todayIso() },
             {
               onSuccess: () => {
                 state.toast(
@@ -121,5 +132,5 @@ export function useGlobalKeys() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [queryClient, toggle, setScheduled, removeTodo, restoreTodo]);
+  }, [queryClient, toggle, requestCompletion, setScheduled, removeTodo, restoreTodo]);
 }

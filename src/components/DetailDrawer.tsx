@@ -11,7 +11,9 @@ import {
   useToggleTodo,
   useUpdateTodo,
 } from "@/data/queries";
+import { todayIso } from "@/domain/dates";
 import type { Todo } from "@/domain/types";
+import { useRequestCompletion } from "@/hooks/useRequestCompletion";
 import { cn } from "@/lib/cn";
 import { useUi } from "@/stores/ui";
 
@@ -33,6 +35,7 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
   const update = useUpdateTodo();
   const setScheduled = useSetScheduled();
   const toggle = useToggleTodo();
+  const requestCompletion = useRequestCompletion();
   const remove = useDeleteTodo();
   const restore = useRestoreTodo();
   const toast = useUi((state) => state.toast);
@@ -245,8 +248,17 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
             type="button"
             onClick={() => {
               flushDrafts();
-              toggle.mutate({ id: todo.id, done: !isDone });
-              if (!isDone) onClose();
+              const today = todayIso();
+              if (isDone) {
+                toggle.mutate({ id: todo.id, done: false });
+                return;
+              }
+              // 已过安排日/截止日：弹窗选完日期后由 CompletionDialog 完成并关抽屉。
+              if (requestCompletion(todo, today)) return;
+              toggle.mutate(
+                { id: todo.id, done: true, completedOn: today },
+                { onSuccess: onClose },
+              );
             }}
             className={cn(
               "rounded-md px-2.5 py-1.5 text-[12.5px] font-medium transition-colors",
