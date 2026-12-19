@@ -2,7 +2,7 @@
 
 English | [中文](./README.md)
 
-A personal todo list. The idea is simple: Markdown works for notes, but you still need something that answers **"what have I actually done lately?"** — so hearth comes with a 52-week heatmap.
+A personal todo list. The idea is simple: Markdown works for notes, but you still need something that answers **"have I been making progress lately?"** — so hearth comes with a 52-week activity heatmap: every todo created or completed adds one mark to that day.
 
 - Shell: [Tauri 2](https://tauri.app) (Rust only handles windows and the global hotkey, under 70 lines)
 - UI: React 19 + TypeScript + Vite + Tailwind v4

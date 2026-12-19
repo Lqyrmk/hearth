@@ -2,7 +2,7 @@
 
 [English](./README.en.md) | 中文
 
-一个自用的 todo list。核心想法很简单：Markdown 也能记待办，但需要一个东西替你回答**"最近做了什么"**——所以它有一个 52 周热力图。
+一个自用的 todo list。核心想法很简单：Markdown 也能记待办，但需要一个东西替你回答**"最近有没有在稳步推进"**——所以它有一个 52 周的活跃热力图：新建和完成各记一次。
 
 - 桌面壳：[Tauri 2](https://tauri.app)（Rust 只负责窗口和全局热键，不到 70 行）
 - 界面：React 19 + TypeScript + Vite + Tailwind v4

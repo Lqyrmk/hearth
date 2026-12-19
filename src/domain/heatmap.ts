@@ -3,7 +3,7 @@ import type { DayCount, HeatCell, HeatLevel, HeatWeek, Heatmap, IsoDate } from "
 
 /**
  * 固定档位而不是"按最大值分位"：颜色含义不会随着数据变多而漂移。
- * 自用场景下一天完成 1~5 件是常态。
+ * 自用场景下一天有 1~5 次新建/完成是常态。
  */
 export function levelFor(count: number): HeatLevel {
   if (count <= 0) return 0;
@@ -13,8 +13,17 @@ export function levelFor(count: number): HeatLevel {
   return 4;
 }
 
-export function toCountMap(counts: DayCount[]): Map<IsoDate, number> {
-  return new Map(counts.map((c) => [c.date, c.count]));
+/** 当天活跃次数 = 新建 + 完成（同一天新建并完成会记 2 次）。 */
+export function activityTotal(day: Pick<DayCount, "created" | "completed">): number {
+  return day.created + day.completed;
+}
+
+export function isActiveDay(day: Pick<DayCount, "created" | "completed">): boolean {
+  return activityTotal(day) > 0;
+}
+
+export function toActivityMap(counts: DayCount[]): Map<IsoDate, DayCount> {
+  return new Map(counts.map((day) => [day.date, day]));
 }
 
 /**
@@ -26,7 +35,7 @@ export function buildHeatmap(
   to: IsoDate,
   today: IsoDate = todayIso(),
 ): Heatmap {
-  const map = toCountMap(counts);
+  const map = toActivityMap(counts);
   const weeks: HeatWeek[] = [];
   const firstMonday = startOfWeek(from);
 
@@ -34,10 +43,15 @@ export function buildHeatmap(
     const cells: HeatCell[] = [];
     for (let offset = 0; offset < 7; offset += 1) {
       const date = addDays(weekStart, offset);
-      const count = map.get(date) ?? 0;
+      const day = map.get(date);
+      const created = day?.created ?? 0;
+      const completed = day?.completed ?? 0;
+      const count = created + completed;
       cells.push({
         date,
         count,
+        created,
+        completed,
         level: levelFor(count),
         inRange: date >= from && date <= to,
       });
@@ -46,8 +60,8 @@ export function buildHeatmap(
   }
 
   const inRangeSame = counts.filter((c) => c.date >= from && c.date <= to);
-  const total = inRangeSame.reduce((sum, c) => sum + c.count, 0);
-  const activeDays = inRangeSame.filter((c) => c.count > 0).length;
+  const total = inRangeSame.reduce((sum, c) => sum + activityTotal(c), 0);
+  const activeDays = inRangeSame.filter(isActiveDay).length;
 
   return {
     weeks,
@@ -58,13 +72,18 @@ export function buildHeatmap(
   };
 }
 
-/** 连续完成天数。今天还没完成不算断，从昨天往前数。 */
-export function currentStreak(map: Map<IsoDate, number>, today: IsoDate): number {
+/** 连续活跃天数。今天还没记录不算断，从昨天往前数。 */
+export function currentStreak(map: Map<IsoDate, DayCount>, today: IsoDate): number {
+  const active = (date: IsoDate) => {
+    const day = map.get(date);
+    return day !== undefined && isActiveDay(day);
+  };
+
   let cursor = today;
-  if ((map.get(cursor) ?? 0) === 0) cursor = addDays(cursor, -1);
+  if (!active(cursor)) cursor = addDays(cursor, -1);
 
   let streak = 0;
-  while ((map.get(cursor) ?? 0) > 0) {
+  while (active(cursor)) {
     streak += 1;
     cursor = addDays(cursor, -1);
   }
@@ -73,7 +92,7 @@ export function currentStreak(map: Map<IsoDate, number>, today: IsoDate): number
 
 export function bestStreak(counts: DayCount[]): number {
   const active = counts
-    .filter((c) => c.count > 0)
+    .filter(isActiveDay)
     .map((c) => c.date)
     .sort();
 

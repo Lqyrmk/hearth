@@ -48,17 +48,33 @@ describe("buildHeatmap", () => {
     expect(firstWeek?.cells[2]?.inRange).toBe(true);
   });
 
-  it("maps counts onto cells and sums only in-range days", () => {
+  it("adds created and completed counts as separate activity units", () => {
     const counts: DayCount[] = [
-      { date: "2026-12-15", count: 3 },
-      { date: "2026-12-10", count: 9 }, // 区间外，不计入
+      { date: "2026-12-15", created: 1, completed: 2 },
+      { date: "2026-12-10", created: 4, completed: 5 }, // 区间外，不计入
     ];
     const model = buildHeatmap(counts, FROM, TO, TODAY);
 
     const cell = model.weeks[0]?.cells[1];
+    expect(cell?.created).toBe(1);
+    expect(cell?.completed).toBe(2);
     expect(cell?.count).toBe(3);
     expect(cell?.level).toBe(2);
     expect(model.total).toBe(3);
+    expect(model.activeDays).toBe(1);
+  });
+
+  it("counts a day with only created todos as active", () => {
+    const model = buildHeatmap(
+      [{ date: "2026-12-15", created: 1, completed: 0 }],
+      FROM,
+      TO,
+      TODAY,
+    );
+
+    const cell = model.weeks[0]?.cells[1];
+    expect(cell?.count).toBe(1);
+    expect(cell?.level).toBe(1);
     expect(model.activeDays).toBe(1);
   });
 });
@@ -87,7 +103,8 @@ describe("monthLabels", () => {
 });
 
 describe("currentStreak", () => {
-  const map = (dates: string[]) => new Map(dates.map((date) => [date, 1]));
+  const map = (dates: string[]) =>
+    new Map(dates.map((date) => [date, { date, created: 1, completed: 0 }]));
 
   it("counts back from today", () => {
     expect(currentStreak(map(["2026-12-14", "2026-12-13", "2026-12-12"]), "2026-12-14")).toBe(3);
@@ -101,7 +118,7 @@ describe("currentStreak", () => {
     expect(currentStreak(map(["2026-12-14", "2026-12-12"]), "2026-12-14")).toBe(1);
   });
 
-  it("is zero without any completion", () => {
+  it("is zero without any activity", () => {
     expect(currentStreak(map([]), "2026-12-14")).toBe(0);
   });
 });
@@ -109,10 +126,10 @@ describe("currentStreak", () => {
 describe("bestStreak", () => {
   it("finds the longest run anywhere", () => {
     const counts: DayCount[] = [
-      { date: "2026-12-01", count: 1 },
-      { date: "2026-12-02", count: 2 },
-      { date: "2026-12-03", count: 1 },
-      { date: "2026-12-10", count: 1 },
+      { date: "2026-12-01", created: 1, completed: 0 },
+      { date: "2026-12-02", created: 0, completed: 2 },
+      { date: "2026-12-03", created: 1, completed: 0 },
+      { date: "2026-12-10", created: 0, completed: 1 },
     ];
     expect(bestStreak(counts)).toBe(3);
   });

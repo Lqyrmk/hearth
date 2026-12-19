@@ -87,7 +87,11 @@ export function Heatmap({ heatmap }: { heatmap: HeatmapModel }) {
                 }}
                 data-tip={
                   cell.inRange
-                    ? `${formatLong(cell.date)} · ${cell.count > 0 ? `完成 ${cell.count} 件` : "没有记录"}`
+                    ? `${formatLong(cell.date)} · ${
+                        cell.count > 0
+                          ? `新建 ${cell.created} 件 · 完成 ${cell.completed} 件`
+                          : "没有记录"
+                      }`
                     : undefined
                 }
               />
@@ -118,13 +122,16 @@ export function HeatLegend() {
 /** 「今天」页顶部的一周小条，不用跳转就有反馈。 */
 export function WeekStrip({ counts }: { counts: DayCount[] }) {
   const today = todayIso();
-  const byDate = useMemo(() => new Map(counts.map((c) => [c.date, c.count])), [counts]);
+  const byDate = useMemo(() => new Map(counts.map((c) => [c.date, c])), [counts]);
   const days: IsoDate[] = Array.from({ length: 7 }, (_, index) => addDays(today, index - 6));
 
   return (
     <div className="flex items-end gap-1.5">
       {days.map((date) => {
-        const count = byDate.get(date) ?? 0;
+        const day = byDate.get(date);
+        const created = day?.created ?? 0;
+        const completed = day?.completed ?? 0;
+        const count = created + completed;
         const level = levelFor(count);
         const isToday = date === today;
 
@@ -137,7 +144,9 @@ export function WeekStrip({ counts }: { counts: DayCount[] }) {
                 color: level >= 3 ? "#fff" : "var(--ink-soft)",
                 boxShadow: isToday ? "0 0 0 1.5px var(--ember)" : undefined,
               }}
-              title={`${formatLong(date)} · 完成 ${count} 件`}
+              title={`${formatLong(date)} · ${
+                count > 0 ? `新建 ${created} 件 · 完成 ${completed} 件` : "没有记录"
+              }`}
             >
               {count > 0 ? count : ""}
             </div>

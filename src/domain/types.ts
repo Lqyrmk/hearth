@@ -44,16 +44,21 @@ export interface TodayView {
   due: Todo[];
 }
 
+/** 一天的活跃记录：新建与完成各算一次，颜色档位用两者之和。 */
 export interface DayCount {
   date: IsoDate;
-  count: number;
+  created: number;
+  completed: number;
 }
 
 export type HeatLevel = 0 | 1 | 2 | 3 | 4;
 
 export interface HeatCell {
   date: IsoDate;
+  /** 新建 + 完成的总次数，用于颜色档位 */
   count: number;
+  created: number;
+  completed: number;
   level: HeatLevel;
   /** 是否落在查询区间内（区间外的格子只用来补齐首尾周） */
   inRange: boolean;

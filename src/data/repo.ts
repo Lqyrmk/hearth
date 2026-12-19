@@ -110,7 +110,9 @@ export const repo: Repo = {
 
   async heatmap(from: IsoDate, to: IsoDate) {
     const db = await getDb();
-    const rows = await db
+
+    // 完成：用完成时写入的本地日期 completed_on。
+    const completedRows = await db
       .select({ date: todos.completedOn, count: sql<number>`count(*)` })
       .from(todos)
       .where(
@@ -123,9 +125,32 @@ export const repo: Repo = {
       )
       .groupBy(todos.completedOn);
 
-    return rows
-      .filter((row): row is { date: string; count: number } => row.date !== null)
-      .map((row) => ({ date: row.date, count: Number(row.count) }));
+    // 新建：created_at 是 UTC 时间戳，必须换算成本地日期后再归组。
+    const createdRows = await db
+      .select({ createdAt: todos.createdAt })
+      .from(todos)
+      .where(isNull(todos.deletedAt));
+
+    const byDate = new Map<IsoDate, { created: number; completed: number }>();
+
+    for (const row of createdRows) {
+      const date = toIsoDate(new Date(row.createdAt));
+      if (date < from || date > to) continue;
+      const entry = byDate.get(date) ?? { created: 0, completed: 0 };
+      entry.created += 1;
+      byDate.set(date, entry);
+    }
+
+    for (const row of completedRows) {
+      if (row.date === null) continue;
+      const entry = byDate.get(row.date) ?? { created: 0, completed: 0 };
+      entry.completed += Number(row.count);
+      byDate.set(row.date, entry);
+    }
+
+    return [...byDate.entries()]
+      .map(([date, counts]) => ({ date, created: counts.created, completed: counts.completed }))
+      .sort((a, b) => a.date.localeCompare(b.date));
   },
 
   async create(input) {

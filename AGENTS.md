@@ -4,7 +4,7 @@ Project notes for AI coding agents (and future maintainers). Read this before ch
 
 ## What this project is
 
-hearth is a personal desktop todo app built with Tauri 2, React 19, TypeScript and SQLite. Its two distinguishing features are a 52-week completion heatmap and a global capture window (`Ctrl+Shift+Space`) that works from any application.
+hearth is a personal desktop todo app built with Tauri 2, React 19, TypeScript and SQLite. Its two distinguishing features are a 52-week activity heatmap and a global capture window (`Ctrl+Shift+Space`) that works from any application.
 
 ## Architecture rules
 
@@ -12,7 +12,7 @@ hearth is a personal desktop todo app built with Tauri 2, React 19, TypeScript a
 - **`src/data/repo.ts` is the only data gateway.** Components and hooks never write SQL directly; add new reads and writes to the `Repo` interface and the `repo` object first.
 - **`src/domain/` is pure functions only**: no IO, no Tauri APIs, no Drizzle. Inputs and outputs are plain objects so they can be unit-tested with Vitest.
 - **Dates are stored as `YYYY-MM-DD` strings only.** `due_at` is the deadline; `scheduled_for` is the day the user plans to work on it. They mean different things — do not merge them.
-- **The heatmap is built from `completed_on`** (the local date recorded when a todo was completed). Do not derive it from `date(completed_at)`.
+- **The heatmap counts daily activity as `created` + `completed`**: creations are grouped by the local calendar date of `created_at`, completions come from `completed_on` (the local date recorded when a todo was completed). Each counts once, so a todo created and completed on the same day contributes 2. Do not derive completion dates from `date(completed_at)`, and do not group `created_at` by its UTC date.
 - **Soft deletes**: deleting sets `deleted_at`; every read must filter `deleted_at IS NULL`. Every write must refresh `updated_at`.
 
 ## Common commands
