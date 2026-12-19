@@ -53,6 +53,7 @@ function toTodo(row: TodoRow): Todo {
     position: row.position,
     createdAt: row.createdAt,
     completedAt: row.completedAt,
+    completedOn: row.completedOn,
     updatedAt: row.updatedAt,
     deletedAt: row.deletedAt,
   };

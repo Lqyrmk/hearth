@@ -23,8 +23,9 @@ export function DoneView() {
     const buckets = new Map<IsoDate, Todo[]>();
 
     for (const todo of done) {
-      if (!todo.completedAt) continue;
-      const completed = toIsoDate(new Date(todo.completedAt));
+      const completed =
+        todo.completedOn ?? (todo.completedAt ? toIsoDate(new Date(todo.completedAt)) : null);
+      if (!completed) continue;
       const key = startOfWeek(completed);
       const bucket = buckets.get(key);
       if (bucket) bucket.push(todo);

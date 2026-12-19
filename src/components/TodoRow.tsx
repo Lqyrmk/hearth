@@ -1,5 +1,5 @@
 import { Checkbox } from "@/components/Checkbox";
-import { dueTone } from "@/domain/due";
+import { completionBadge, dueTone } from "@/domain/due";
 import { formatDue } from "@/domain/dates";
 import type { IsoDate, Todo } from "@/domain/types";
 import { cn } from "@/lib/cn";
@@ -22,6 +22,8 @@ export function TodoRow({
   onToggle,
 }: TodoRowProps) {
   const tone = dueTone(todo.dueAt, today);
+  const completion =
+    todo.status === "done" ? completionBadge(todo.completedOn, todo.dueAt) : null;
 
   return (
     <div
@@ -45,7 +47,20 @@ export function TodoRow({
       </span>
 
       <span className="flex shrink-0 items-center gap-2 pt-[3px]">
-        {todo.dueAt ? (
+        {todo.status === "done" ? (
+          completion ? (
+            <span
+              className={cn(
+                "rounded-[4px] px-1.5 text-[11px] leading-[18px] tracking-tight",
+                completion.tone === "late"
+                  ? "bg-danger/10 text-danger"
+                  : "bg-line/50 text-ink-soft",
+              )}
+            >
+              {completion.label}
+            </span>
+          ) : null
+        ) : todo.dueAt ? (
           <span
             className={cn(
               "tnum rounded-[4px] px-1.5 text-[11px] leading-[18px] tracking-tight",

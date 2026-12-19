@@ -13,6 +13,7 @@ export function makeTodo(partial: Partial<Todo> & { id: string }): Todo {
     position: 0,
     createdAt: "2026-01-01T00:00:00.000Z",
     completedAt: null,
+    completedOn: null,
     updatedAt: "2026-01-01T00:00:00.000Z",
     deletedAt: null,
     ...partial,

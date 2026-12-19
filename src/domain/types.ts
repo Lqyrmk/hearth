@@ -30,6 +30,8 @@ export interface Todo {
   position: number;
   createdAt: IsoInstant;
   completedAt: IsoInstant | null;
+  /** 完成计入的本地日期；与 completed_on 一致，热力图和「按时/逾期完成」标签都看它 */
+  completedOn: IsoDate | null;
   updatedAt: IsoInstant;
   deletedAt: IsoInstant | null;
 }

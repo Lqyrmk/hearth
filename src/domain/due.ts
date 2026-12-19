@@ -11,3 +11,25 @@ export function dueTone(dueAt: IsoDate | null, today: IsoDate): DueTone {
   if (delta === 0) return "today";
   return "upcoming";
 }
+
+export type CompletionTone = "on-time" | "late";
+
+export interface CompletionBadge {
+  tone: CompletionTone;
+  label: string;
+}
+
+/**
+ * 已完成条目的完成标签：拿完成计入日期（completed_on）和截止日比较，
+ * 而不是拿今天和截止日比较。没有截止日或完成日期时不显示。
+ */
+export function completionBadge(
+  completedOn: IsoDate | null,
+  dueAt: IsoDate | null,
+): CompletionBadge | null {
+  if (!completedOn || !dueAt) return null;
+
+  const daysLate = diffDays(completedOn, dueAt);
+  if (daysLate <= 0) return { tone: "on-time", label: "按时完成" };
+  return { tone: "late", label: `逾期 ${daysLate} 天完成` };
+}
