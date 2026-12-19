@@ -148,7 +148,8 @@ export function WeekStrip({ counts }: { counts: DayCount[] }) {
                 count > 0 ? `新建 ${created} 件 · 完成 ${completed} 件` : "没有记录"
               }`}
             >
-              {count > 0 ? count : ""}
+              {/* 空白天也显示 0，和正数保持同一种读法 */}
+              {count}
             </div>
             <span className="text-[9.5px] leading-none text-ink-faint">
               {formatWeekday(date).slice(1)}
