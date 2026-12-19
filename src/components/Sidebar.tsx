@@ -3,7 +3,7 @@ import { IconFlame, IconPlus } from "@/components/icons";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { useCreateList, useDoneTodos, useLists, useOpenTodos } from "@/data/queries";
 import { endOfMonth, todayIso } from "@/domain/dates";
-import { buildLater, buildToday } from "@/domain/today";
+import { buildLater, buildToday, openCountsByList } from "@/domain/today";
 import { cn } from "@/lib/cn";
 import { useUi, type ViewKey } from "@/stores/ui";
 
@@ -39,6 +39,8 @@ export function Sidebar() {
     };
   }, [todos, done, today]);
 
+  const listCounts = useMemo(() => openCountsByList(todos), [todos]);
+
   return (
     <aside className="flex w-[216px] shrink-0 flex-col border-r border-line bg-panel">
       <div data-tauri-drag-region className="flex h-11 shrink-0 items-center gap-1.5 px-4">
@@ -70,6 +72,7 @@ export function Sidebar() {
           <NavItem
             key={list.id}
             label={list.name}
+            count={listCounts.get(list.id) ?? 0}
             active={listFilter === list.id}
             onClick={() => {
               setListFilter(list.id);

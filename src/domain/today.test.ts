@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildAll, buildLater, buildToday, overdueCount } from "@/domain/today";
+import {
+  buildAll,
+  buildLater,
+  buildToday,
+  openCountsByList,
+  overdueCount,
+} from "@/domain/today";
 import { makeTodo } from "@/test/factories";
 
 const TODAY = "2026-12-14";
@@ -97,6 +103,25 @@ describe("overdueCount", () => {
     ];
 
     expect(overdueCount(todos, TODAY)).toBe(1);
+  });
+});
+
+describe("openCountsByList", () => {
+  it("counts open, live todos per list and ignores done, deleted and unfiled", () => {
+    const todos = [
+      makeTodo({ id: "a", listId: "work" }),
+      makeTodo({ id: "b", listId: "work" }),
+      makeTodo({ id: "c", listId: "life" }),
+      makeTodo({ id: "done", listId: "work", status: "done" }),
+      makeTodo({ id: "deleted", listId: "work", deletedAt: "2026-12-13T00:00:00.000Z" }),
+      makeTodo({ id: "unfiled" }),
+    ];
+
+    const counts = openCountsByList(todos);
+    expect(counts.get("work")).toBe(2);
+    expect(counts.get("life")).toBe(1);
+    expect(counts.has("study")).toBe(false);
+    expect(counts.size).toBe(2);
   });
 });
 

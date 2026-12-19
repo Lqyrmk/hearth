@@ -46,6 +46,19 @@ export function overdueCount(todos: Todo[], today: IsoDate): number {
   ).length;
 }
 
+/**
+ * 侧栏项目角标：每个项目下未完成、未删除的条数。
+ * 与点击项目后进入的「全部 + 项目筛选」视图口径一致，不计已完成。
+ */
+export function openCountsByList(todos: Todo[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const todo of todos) {
+    if (todo.status !== "open" || todo.deletedAt !== null || todo.listId === null) continue;
+    counts.set(todo.listId, (counts.get(todo.listId) ?? 0) + 1);
+  }
+  return counts;
+}
+
 /** 「以后」视图：日期超过本月末，或没日期但被标记为以后（scheduled_for 超月末）。 */
 export function buildLater(todos: Todo[], monthEnd: IsoDate): Todo[] {
   return todos
