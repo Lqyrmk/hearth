@@ -31,7 +31,7 @@ export function Sidebar() {
     const todayView = buildToday(todos, today);
     const later = buildLater(todos, endOfMonth(today));
     return {
-      today: todayView.leftovers.length + todayView.scheduled.length + todayView.due.length,
+      today: todayView.overdue.length + todayView.leftovers.length + todayView.today.length,
       all: todos.length,
       later: later.length,
       done: done.length,

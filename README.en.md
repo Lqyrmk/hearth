@@ -10,6 +10,8 @@ When a new todo's title matches an open todo (ignoring case, full/half width and
 
 When a todo has neither a planned day nor a deadline, picking a planned day in the detail drawer also fills the deadline with the same day — once. Existing deadlines are never overwritten, and later edits to either date stay independent. If the planned day ends up after the deadline, the drawer shows a gentle notice without blocking the save, offering one-click fixes: move the deadline to the planned day, or move the planned day to the deadline. Nothing changes unless you click one. The right edge of an open row always shows its dates, clearly labelled and styled apart: the deadline gets a coloured "due · today / N days overdue" badge, while the planned day gets a quieter "planned · today / 12/30" badge. When both are set, both are shown.
 
+The Today view splits todos into three groups by urgency: **overdue** (the deadline has passed, wherever it was planned), **leftovers** (not overdue, but planned for an earlier day and still open) and **today** (not overdue, planned for today or due today). Each todo appears once, and the sidebar overdue count always matches the overdue group.
+
 - Shell: [Tauri 2](https://tauri.app) (Rust only handles windows and the global hotkey)
 - UI: React 19 + TypeScript + Vite + Tailwind v4
 - Data: SQLite (embedded through `tauri-plugin-sql`; no database to install)

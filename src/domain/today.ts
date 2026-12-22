@@ -8,41 +8,44 @@ function byDate(a: string | null, b: string | null): number {
   return (a ?? "").localeCompare(b ?? "");
 }
 
+function isOverdue(todo: Todo, today: IsoDate): boolean {
+  return todo.dueAt !== null && todo.dueAt < today;
+}
+
 /**
- * 「今天」视图的三段规则：
- *  leftovers —— 以前安排过、还没做完的（自动滚入，顶部分组）
- *  scheduled —— 今天主动安排的，按手动顺序
- *  due       —— 今天或更早到期，但没有手动排进今天的
+ * 「今天」视图的三段规则（每条只出现一次，顺序即优先级）：
+ *  overdue   —— 截止日已经过了（不论安排在哪天）
+ *  leftovers —— 未逾期，以前安排过、还没做完的
+ *  today     —— 未逾期，安排在今天或今天截止的
  */
 export function buildToday(todos: Todo[], today: IsoDate): TodayView {
   const live = todos.filter((t) => t.status === "open" && t.deletedAt === null);
 
-  const leftovers = live
+  const overdue = live
+    .filter((t) => isOverdue(t, today))
+    .sort((a, b) => byDate(a.dueAt, b.dueAt) || byPosition(a, b));
+
+  const remaining = live.filter((t) => !isOverdue(t, today));
+
+  const leftovers = remaining
     .filter((t) => t.scheduledFor !== null && t.scheduledFor < today)
     .sort((a, b) => byDate(a.scheduledFor, b.scheduledFor) || byPosition(a, b));
 
-  const scheduled = live
-    .filter((t) => t.scheduledFor === today)
-    .sort(byPosition);
-
-  const due = live
+  const todayTodos = remaining
     .filter(
       (t) =>
-        t.dueAt !== null &&
-        t.dueAt <= today &&
-        // 排在过去的事已经在「遗留」里，排到未来但今天到期的事仍要浮上来；
-        // 不排除的话同一条会在两组里各出现一次。
-        (t.scheduledFor === null || t.scheduledFor > today),
+        !(t.scheduledFor !== null && t.scheduledFor < today) &&
+        (t.scheduledFor === today || t.dueAt === today),
     )
-    .sort((a, b) => byDate(a.dueAt, b.dueAt) || byPosition(a, b));
+    .sort(byPosition);
 
-  return { leftovers, scheduled, due };
+  return { overdue, leftovers, today: todayTodos };
 }
 
-/** 逾期但没完成的条数，用于侧栏角标。 */
+/** 逾期但没完成的条数，用于侧栏角标；与「今天」页的「已逾期」组口径一致。 */
 export function overdueCount(todos: Todo[], today: IsoDate): number {
   return todos.filter(
-    (t) => t.status === "open" && t.deletedAt === null && t.dueAt !== null && t.dueAt < today,
+    (t) => t.status === "open" && t.deletedAt === null && isOverdue(t, today),
   ).length;
 }
 

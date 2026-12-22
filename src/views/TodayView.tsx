@@ -17,7 +17,7 @@ export function TodayView() {
 
   const view = useMemo(() => buildToday(todos, today), [todos, today]);
   const ids = useMemo(
-    () => [...view.leftovers, ...view.scheduled, ...view.due].map((todo) => todo.id),
+    () => [...view.overdue, ...view.leftovers, ...view.today].map((todo) => todo.id),
     [view],
   );
   useVisibleIds(ids);
@@ -46,6 +46,14 @@ export function TodayView() {
       ) : null}
 
       <TodoGroup
+        title="已逾期"
+        count={view.overdue.length}
+        hint="已经过了截止日"
+      >
+        <TodoRows todos={view.overdue} today={today} />
+      </TodoGroup>
+
+      <TodoGroup
         title="遗留"
         count={view.leftovers.length}
         hint="以前排过，还没做完"
@@ -53,12 +61,8 @@ export function TodayView() {
         <TodoRows todos={view.leftovers} today={today} />
       </TodoGroup>
 
-      <TodoGroup title="今天" count={view.scheduled.length}>
-        <TodoRows todos={view.scheduled} today={today} />
-      </TodoGroup>
-
-      <TodoGroup title="到期" count={view.due.length} hint="没有手动排进今天">
-        <TodoRows todos={view.due} today={today} />
+      <TodoGroup title="今天" count={view.today.length} hint="安排在今天，或今天截止">
+        <TodoRows todos={view.today} today={today} />
       </TodoGroup>
     </div>
   );
