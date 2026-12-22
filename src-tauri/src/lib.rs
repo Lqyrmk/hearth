@@ -3,7 +3,9 @@
 //! 这层只做三件事：注册插件、绑定全局热键、管理捕获窗口。
 //! 所有业务逻辑与数据访问都在前端 TypeScript 里（见 src/）。
 
-use tauri::Manager;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use tauri::{Listener, Manager};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
 /// 全局捕获快捷键。Ctrl+Shift+Space 在任何应用中都可用。
@@ -39,12 +41,26 @@ pub fn run() {
                 eprintln!("hearth: 无法注册 {CAPTURE_SHORTCUT}：{error}");
             }
 
-            // 捕获窗口失去焦点即隐藏：它不应该一直挂在屏幕上
+            // 捕获窗口失去焦点即隐藏：它不应该一直挂在屏幕上。
+            // 但前端正在显示同名确认提示时会发来 hearth:capture-busy=true，
+            // 这时要等用户选完（或取消）再由前端隐藏，不能因为失焦就吞掉提示。
+            let capture_busy = Arc::new(AtomicBool::new(false));
+
+            let busy_for_events = capture_busy.clone();
+            app.listen("hearth:capture-busy", move |event| {
+                if let Ok(busy) = serde_json::from_str::<bool>(event.payload()) {
+                    busy_for_events.store(busy, Ordering::Relaxed);
+                }
+            });
+
             if let Some(capture) = app.get_webview_window("capture") {
                 let handle = capture.clone();
+                let busy = capture_busy.clone();
                 capture.on_window_event(move |event| {
                     if let tauri::WindowEvent::Focused(false) = event {
-                        let _ = handle.hide();
+                        if !busy.load(Ordering::Relaxed) {
+                            let _ = handle.hide();
+                        }
                     }
                 });
             }

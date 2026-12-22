@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
 import { repo, type NewTodoInput, type TodoPatch } from "@/data/repo";
 import { todayIso } from "@/domain/dates";
+import { findOpenDuplicates } from "@/domain/duplicates";
 import type { IsoDate, Todo } from "@/domain/types";
 
 export const qk = {
@@ -41,6 +43,34 @@ export function useCreateTodo() {
     mutationFn: (input: NewTodoInput) => repo.create(input),
     onSettled: refresh,
   });
+}
+
+/**
+ * 创建前查同名：每次都从数据库取最新的未完成条目和项目，
+ * 因为全局捕获窗口隐藏时不会自动收到主窗口的改动。
+ */
+export function useDuplicateCheck() {
+  const queryClient = useQueryClient();
+
+  return useCallback(
+    async (title: string) => {
+      const [open, lists] = await Promise.all([
+        queryClient.fetchQuery({
+          queryKey: qk.open,
+          queryFn: () => repo.openTodos(),
+          staleTime: 0,
+        }),
+        queryClient.fetchQuery({
+          queryKey: qk.lists,
+          queryFn: () => repo.lists(),
+          staleTime: 0,
+        }),
+      ]);
+
+      return { matches: findOpenDuplicates(open, title), lists };
+    },
+    [queryClient],
+  );
 }
 
 export function useUpdateTodo() {

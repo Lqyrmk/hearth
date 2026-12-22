@@ -106,6 +106,15 @@ export function IconTrash(props: IconProps) {
   );
 }
 
+export function IconCopy(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="5.5" y="5.5" width="8" height="8" rx="1.6" />
+      <path d="M10.5 5.5V4.1a1.6 1.6 0 0 0-1.6-1.6H4.1a1.6 1.6 0 0 0-1.6 1.6v4.8a1.6 1.6 0 0 0 1.6 1.6h1.4" />
+    </svg>
+  );
+}
+
 /** 品牌符号：一小簇火苗。 */
 export function IconFlame(props: IconProps) {
   return (

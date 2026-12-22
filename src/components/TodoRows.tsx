@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { TodoRow } from "@/components/TodoRow";
 import { useToggleWithUndo } from "@/hooks/useToggleWithUndo";
 import type { IsoDate, Todo } from "@/domain/types";
@@ -14,6 +15,13 @@ export function TodoRows({ todos, today, listNames }: TodoRowsProps) {
   const select = useUi((state) => state.select);
   const openDetail = useUi((state) => state.openDetail);
   const toggle = useToggleWithUndo();
+
+  // 从同名提示点「查看已有的」跳过来时，把选中的那一条滚进视野。
+  useEffect(() => {
+    if (!selectedId) return;
+    const row = document.querySelector<HTMLElement>(`[data-todo-id="${selectedId}"]`);
+    row?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [selectedId, todos]);
 
   return (
     <>

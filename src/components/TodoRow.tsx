@@ -29,6 +29,7 @@ export function TodoRow({
     <div
       role="button"
       tabIndex={-1}
+      data-todo-id={todo.id}
       onClick={onSelect}
       className={cn(
         "group flex cursor-default items-start gap-3 rounded-lg px-3 py-[9px] transition-colors duration-150",

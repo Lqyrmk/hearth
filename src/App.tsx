@@ -7,6 +7,8 @@ import { QuickAdd } from "@/components/QuickAdd";
 import { Sidebar } from "@/components/Sidebar";
 import { TitleBar } from "@/components/TitleBar";
 import { Toasts } from "@/components/Toasts";
+import { qk } from "@/data/queries";
+import { repo } from "@/data/repo";
 import { useGlobalKeys } from "@/hooks/useGlobalKeys";
 import { todayIso } from "@/domain/dates";
 import { watchSystemTheme } from "@/lib/theme";
@@ -35,6 +37,42 @@ export function App() {
     });
 
     return () => {
+      void pending.then((unlisten) => unlisten());
+    };
+  }, [queryClient]);
+
+  // 捕获窗口里点「查看已有的」：先取最新数据确认那条还在，再跳到「全部」并打开详情。
+  useEffect(() => {
+    let disposed = false;
+    const pending = listen<string>("hearth:reveal-todo", async (event) => {
+      const id = event.payload;
+      try {
+        const [open] = await Promise.all([
+          queryClient.fetchQuery({
+            queryKey: qk.open,
+            queryFn: () => repo.openTodos(),
+            staleTime: 0,
+          }),
+          queryClient.fetchQuery({
+            queryKey: qk.lists,
+            queryFn: () => repo.lists(),
+            staleTime: 0,
+          }),
+        ]);
+        if (disposed) return;
+
+        if (open.some((todo) => todo.id === id)) {
+          useUi.getState().revealTodo(id);
+        } else {
+          useUi.getState().toast("那条待办已经不在了");
+        }
+      } catch {
+        if (!disposed) useUi.getState().toast("没能打开那条待办，请再试一次");
+      }
+    });
+
+    return () => {
+      disposed = true;
       void pending.then((unlisten) => unlisten());
     };
   }, [queryClient]);

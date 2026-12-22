@@ -6,7 +6,9 @@ A personal todo list. The idea is simple: Markdown works for notes, but you stil
 
 When you complete a todo whose planned day or deadline is already in the past, hearth asks whether it was **completed late** (recorded as completed today) or **completed on time** (backfilled to the planned day, or to the deadline when the planned day is not in the past). Whichever day you pick is both the day counted in the heatmap and the day the todo is filed under in the Done list. Done rows compare the completion date with the deadline and show **completed on time** or **completed N days late**; open lists keep comparing the deadline with today to remind you what is overdue.
 
-- Shell: [Tauri 2](https://tauri.app) (Rust only handles windows and the global hotkey, under 70 lines)
+When a new todo's title matches an open todo (ignoring case, full/half width and extra whitespace; done and deleted todos do not count), an inline notice above the input shows where that todo lives and when it is due, offering **View existing** or **Create anyway**. The global capture window expands in place to show the same choice and stays visible while the notice is open, even if it loses focus.
+
+- Shell: [Tauri 2](https://tauri.app) (Rust only handles windows and the global hotkey)
 - UI: React 19 + TypeScript + Vite + Tailwind v4
 - Data: SQLite (embedded through `tauri-plugin-sql`; no database to install)
 - Queries: Drizzle ORM with the `sqlite-proxy` driver

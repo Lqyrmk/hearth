@@ -35,6 +35,9 @@ interface UiState {
   detailId: string | null;
   openDetail: (id: string | null) => void;
 
+  /** 跳到「全部」并打开某条待办，用于同名提示里的「查看已有的」 */
+  revealTodo: (id: string) => void;
+
   /** 当前视图里可见的行，供 J/K 导航使用 */
   visibleIds: string[];
   setVisibleIds: (ids: string[]) => void;
@@ -67,6 +70,9 @@ export const useUi = create<UiState>((set) => ({
 
   detailId: null,
   openDetail: (detailId) => set({ detailId }),
+
+  revealTodo: (id) =>
+    set({ view: "all", listFilter: null, selectedId: id, detailId: id }),
 
   visibleIds: [],
   setVisibleIds: (ids) =>
