@@ -6,6 +6,43 @@ export interface SchedulePatch {
   dueAt?: IsoDate;
 }
 
+export interface ScheduleConflict {
+  scheduledFor: IsoDate;
+  dueAt: IsoDate;
+}
+
+export type ConflictResolution = "extend-due" | "advance-schedule";
+
+export interface ConflictPatch {
+  scheduledFor?: IsoDate;
+  dueAt?: IsoDate;
+}
+
+/** 安排日晚于截止日时返回这两个日期，用来在详情里温和提示并给出修正。 */
+export function scheduleConflict(
+  todo: Pick<Todo, "scheduledFor" | "dueAt">,
+): ScheduleConflict | null {
+  if (todo.scheduledFor === null || todo.dueAt === null) return null;
+  if (todo.scheduledFor <= todo.dueAt) return null;
+  return { scheduledFor: todo.scheduledFor, dueAt: todo.dueAt };
+}
+
+/**
+ * 一键对齐冲突的日期：
+ *  - extend-due：把截止日顺延到安排日
+ *  - advance-schedule：把安排日提前到截止日
+ */
+export function resolveScheduleConflict(
+  todo: Pick<Todo, "scheduledFor" | "dueAt">,
+  resolution: ConflictResolution,
+): ConflictPatch | null {
+  const conflict = scheduleConflict(todo);
+  if (!conflict) return null;
+  return resolution === "extend-due"
+    ? { dueAt: conflict.scheduledFor }
+    : { scheduledFor: conflict.dueAt };
+}
+
 /**
  * 在详情里改「安排到」时的补全规则：
  * 只有安排和截止都为空时，才把截止也填成同一天（补一次，不建立持续同步）。

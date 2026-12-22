@@ -10,8 +10,13 @@ import {
   useToggleTodo,
   useUpdateTodo,
 } from "@/data/queries";
-import { todayIso } from "@/domain/dates";
-import { scheduleChange } from "@/domain/schedule";
+import { formatMonthDay, todayIso } from "@/domain/dates";
+import {
+  resolveScheduleConflict,
+  scheduleChange,
+  scheduleConflict,
+  type ConflictResolution,
+} from "@/domain/schedule";
 import type { Todo } from "@/domain/types";
 import { useRequestCompletion } from "@/hooks/useRequestCompletion";
 import { cn } from "@/lib/cn";
@@ -102,6 +107,13 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
   }, []);
 
   const isDone = todo.status === "done";
+  const today = todayIso();
+  const conflict = scheduleConflict(todo);
+
+  const resolveConflict = (resolution: ConflictResolution) => {
+    const patch = resolveScheduleConflict(todo, resolution);
+    if (patch) update.mutate({ id: todo.id, patch });
+  };
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
@@ -171,44 +183,77 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
             />
           </div>
 
-          <dl className="flex flex-col gap-3">
-            <Field label="安排到">
-              <DateField
-                label="安排到"
-                value={todo.scheduledFor}
-                placeholder="还没安排"
-                onChange={(value) =>
-                  update.mutate({ id: todo.id, patch: scheduleChange(todo, value) })
-                }
-              />
-            </Field>
+          <div className="flex flex-col gap-3">
+            <dl className="flex flex-col gap-3">
+              <Field label="安排到">
+                <DateField
+                  label="安排到"
+                  value={todo.scheduledFor}
+                  placeholder="还没安排"
+                  onChange={(value) =>
+                    update.mutate({ id: todo.id, patch: scheduleChange(todo, value) })
+                  }
+                />
+              </Field>
 
-            <Field label="截止">
-              <DateField
-                label="截止"
-                value={todo.dueAt}
-                placeholder="没有截止日"
-                onChange={(value) => update.mutate({ id: todo.id, patch: { dueAt: value } })}
-              />
-            </Field>
+              <Field label="截止">
+                <DateField
+                  label="截止"
+                  value={todo.dueAt}
+                  placeholder="没有截止日"
+                  onChange={(value) => update.mutate({ id: todo.id, patch: { dueAt: value } })}
+                />
+              </Field>
+            </dl>
 
-            <Field label="项目">
-              <select
-                value={todo.listId ?? ""}
-                onChange={(event) =>
-                  update.mutate({ id: todo.id, patch: { listId: event.target.value || null } })
-                }
-                className="w-full appearance-none rounded-md border border-line bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none transition-colors hover:border-line-strong"
+            {conflict ? (
+              <section
+                aria-label="日期提醒"
+                className="rounded-lg border border-ember/20 bg-ember-soft/60 px-3 py-2.5"
               >
-                <option value="">未分类</option>
-                {lists.map((list) => (
-                  <option key={list.id} value={list.id}>
-                    {list.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          </dl>
+                <p className="text-[11.5px] font-medium text-ink">安排日晚于截止日</p>
+                <p className="mt-0.5 text-[11.5px] leading-[1.55] text-ink-soft">
+                  安排 {formatMonthDay(conflict.scheduledFor, today)}，截止{" "}
+                  {formatMonthDay(conflict.dueAt, today)}。截止会先到，可以顺手对齐：
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => resolveConflict("extend-due")}
+                    className="rounded-md border border-ember/25 bg-surface px-2 py-1 text-[11.5px] font-medium text-ember transition-colors hover:border-ember/50 hover:bg-ember-soft"
+                  >
+                    顺延截止到 {formatMonthDay(conflict.scheduledFor, today)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => resolveConflict("advance-schedule")}
+                    className="rounded-md px-2 py-1 text-[11.5px] text-ink-soft transition-colors hover:bg-surface hover:text-ink"
+                  >
+                    提前安排到 {formatMonthDay(conflict.dueAt, today)}
+                  </button>
+                </div>
+              </section>
+            ) : null}
+
+            <dl>
+              <Field label="项目">
+                <select
+                  value={todo.listId ?? ""}
+                  onChange={(event) =>
+                    update.mutate({ id: todo.id, patch: { listId: event.target.value || null } })
+                  }
+                  className="w-full appearance-none rounded-md border border-line bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none transition-colors hover:border-line-strong"
+                >
+                  <option value="">未分类</option>
+                  {lists.map((list) => (
+                    <option key={list.id} value={list.id}>
+                      {list.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </dl>
+          </div>
 
           <div className="mt-6">
             <label htmlFor="todo-notes" className="text-[11px] font-medium text-ink-faint">
@@ -249,7 +294,6 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
             type="button"
             onClick={() => {
               flushDrafts();
-              const today = todayIso();
               if (isDone) {
                 toggle.mutate({ id: todo.id, done: false });
                 return;
