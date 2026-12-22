@@ -8,6 +8,8 @@ When you complete a todo whose planned day or deadline is already in the past, h
 
 When a new todo's title matches an open todo (ignoring case, full/half width and extra whitespace; done and deleted todos do not count), an inline notice above the input shows where that todo lives and when it is due, offering **View existing** or **Create anyway**. The global capture window expands in place to show the same choice and stays visible while the notice is open, even if it loses focus.
 
+When a todo has neither a planned day nor a deadline, picking a planned day in the detail drawer also fills the deadline with the same day — once. Existing deadlines are never overwritten, and later edits to either date stay independent. The right edge of an open row always shows its dates, clearly labelled and styled apart: the deadline gets a coloured "due · today / N days overdue" badge, while the planned day gets a quieter "planned · today / 12/30" badge. When both are set, both are shown.
+
 - Shell: [Tauri 2](https://tauri.app) (Rust only handles windows and the global hotkey)
 - UI: React 19 + TypeScript + Vite + Tailwind v4
 - Data: SQLite (embedded through `tauri-plugin-sql`; no database to install)

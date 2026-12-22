@@ -1,4 +1,4 @@
-import { diffDays } from "./dates";
+import { diffDays, formatDue } from "./dates";
 import type { IsoDate } from "./types";
 
 export type DueTone = "overdue" | "today" | "upcoming" | "none";
@@ -10,6 +10,11 @@ export function dueTone(dueAt: IsoDate | null, today: IsoDate): DueTone {
   if (delta < 0) return "overdue";
   if (delta === 0) return "today";
   return "upcoming";
+}
+
+/** 未完成条目右端的截止徽标；带上「截止 ·」前缀，和「安排 ·」区分开。 */
+export function formatDueBadge(dueAt: IsoDate, today: IsoDate): string {
+  return `截止 · ${formatDue(dueAt, today)}`;
 }
 
 export type CompletionTone = "on-time" | "late";

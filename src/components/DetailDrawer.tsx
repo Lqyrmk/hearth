@@ -7,11 +7,11 @@ import {
   useLists,
   useOpenTodos,
   useRestoreTodo,
-  useSetScheduled,
   useToggleTodo,
   useUpdateTodo,
 } from "@/data/queries";
 import { todayIso } from "@/domain/dates";
+import { scheduleChange } from "@/domain/schedule";
 import type { Todo } from "@/domain/types";
 import { useRequestCompletion } from "@/hooks/useRequestCompletion";
 import { cn } from "@/lib/cn";
@@ -33,7 +33,6 @@ export function DetailDrawer() {
 function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
   const { data: lists = [] } = useLists();
   const update = useUpdateTodo();
-  const setScheduled = useSetScheduled();
   const toggle = useToggleTodo();
   const requestCompletion = useRequestCompletion();
   const remove = useDeleteTodo();
@@ -178,7 +177,9 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
                 label="安排到"
                 value={todo.scheduledFor}
                 placeholder="还没安排"
-                onChange={(value) => setScheduled.mutate({ id: todo.id, date: value })}
+                onChange={(value) =>
+                  update.mutate({ id: todo.id, patch: scheduleChange(todo, value) })
+                }
               />
             </Field>
 

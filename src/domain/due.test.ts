@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { completionBadge, dueTone } from "@/domain/due";
+import { completionBadge, dueTone, formatDueBadge } from "@/domain/due";
 
 const TODAY = "2026-12-19";
 
@@ -15,6 +15,15 @@ describe("dueTone (open todos vs today)", () => {
 
   it("returns none without a deadline", () => {
     expect(dueTone(null, TODAY)).toBe("none");
+  });
+});
+
+describe("formatDueBadge", () => {
+  it("prefixes deadline labels so they read differently from planned dates", () => {
+    expect(formatDueBadge("2026-12-19", TODAY)).toBe("截止 · 今天");
+    expect(formatDueBadge("2026-12-20", TODAY)).toBe("截止 · 明天");
+    expect(formatDueBadge("2026-12-17", TODAY)).toBe("截止 · 逾期 2 天");
+    expect(formatDueBadge("2027-01-05", TODAY)).toBe("截止 · 2027/1/5");
   });
 });
 
