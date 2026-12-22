@@ -1,42 +1,42 @@
 # hearth
 
-[English](./README.en.md) | 中文
+English | [中文](./README.zh.md)
 
-一个自用的 todo list。核心想法很简单：Markdown 也能记待办，但需要一个东西替你回答**"最近有没有在稳步推进"**——所以它有一个 52 周的活跃热力图：新建和完成各记一次。
+A personal todo list. The idea is simple: Markdown works for notes, but you still need something that answers **"have I been making progress lately?"** — so hearth comes with a 52-week activity heatmap: every todo created or completed adds one mark to that day.
 
-完成一条已过「安排到」或「截止」的条目时，会先问是**逾期完成**（记作今天完成）还是**正常完成**（补记到安排日；安排日不在过去时用截止日）。选择哪一天，就按那一天计入热力图，并归到「已完成」列表的对应日期。「已完成」列表拿完成日期和截止日比较，标出**按时完成**或**逾期 N 天完成**；未完成列表则始终拿截止日和今天比较，提醒已逾期的条目。
+When you complete a todo whose planned day or deadline is already in the past, hearth asks whether it was **completed late** (recorded as completed today) or **completed on time** (backfilled to the planned day, or to the deadline when the planned day is not in the past). Whichever day you pick is both the day counted in the heatmap and the day the todo is filed under in the Done list. Done rows compare the completion date with the deadline and show **completed on time** or **completed N days late**; open lists keep comparing the deadline with today to remind you what is overdue.
 
-新建待办时如果已有同名的未完成条目（忽略大小写、全半角和多余空白，已完成/已删除的不算），输入框上方会提示那条待办所在的项目和日期，让你选「查看已有的」或「仍然创建」。全局捕获窗口也会原地展开同样的提示；提示期间窗口不会因为失焦而消失。
+When a new todo's title matches an open todo (ignoring case, full/half width and extra whitespace; done and deleted todos do not count), an inline notice above the input shows where that todo lives and when it is due, offering **View existing** or **Create anyway**. The global capture window expands in place to show the same choice and stays visible while the notice is open, even if it loses focus.
 
-在详情里给一条「安排到」和「截止」都为空的待办选安排日期时，会顺手把截止日也补成同一天（只补这一次，已有截止日不会被覆盖，之后两个日期各自独立修改）。如果安排日改到了截止日之后，详情里会温和地提示冲突，并让你一键「顺延截止到…」或「提前安排到…」，不会偷偷改数据，也不会拦住你。列表右端始终能看清日期：截止日用带颜色的「截止 · 今天 / 逾期 3 天」显示，安排日用更淡的「安排 · 今天 / 12/30」显示；两个都填时就两个都显示，一眼能分清。
+When a todo has neither a planned day nor a deadline, picking a planned day in the detail drawer also fills the deadline with the same day — once. Existing deadlines are never overwritten, and later edits to either date stay independent. If the planned day ends up after the deadline, the drawer shows a gentle notice without blocking the save, offering one-click fixes: move the deadline to the planned day, or move the planned day to the deadline. Nothing changes unless you click one. The right edge of an open row always shows its dates, clearly labelled and styled apart: the deadline gets a coloured "due · today / N days overdue" badge, while the planned day gets a quieter "planned · today / 12/30" badge. When both are set, both are shown.
 
-「今天」页按紧急程度分成三组：**已逾期**（截止日已过，不管安排在哪天）、**遗留**（未逾期，但以前安排过还没做完）、**今天**（未逾期，安排在今天或今天截止）。每条待办只会出现一次，侧栏的逾期角标与「已逾期」组数量一致。
+The Today view splits todos into three groups by urgency: **overdue** (the deadline has passed, wherever it was planned), **leftovers** (not overdue, but planned for an earlier day and still open) and **today** (not overdue, planned for today or due today). Each todo appears once, and the sidebar overdue count always matches the overdue group.
 
-- 桌面壳：[Tauri 2](https://tauri.app)（Rust 只负责窗口和全局热键）
-- 界面：React 19 + TypeScript + Vite + Tailwind v4
-- 数据：SQLite（由 `tauri-plugin-sql` 编进 exe，用户无需安装任何数据库）
-- 查询：Drizzle ORM 的 `sqlite-proxy` driver
-- 全局捕获：`Ctrl+Shift+Space`，任何应用里按下即可记一条
+- Shell: [Tauri 2](https://tauri.app) (Rust only handles windows and the global hotkey)
+- UI: React 19 + TypeScript + Vite + Tailwind v4
+- Data: SQLite (embedded through `tauri-plugin-sql`; no database to install)
+- Queries: Drizzle ORM with the `sqlite-proxy` driver
+- Global capture: `Ctrl+Shift+Space` from any application
 
-## 开发
+## Development
 
 ```bash
 pnpm install
 pnpm tauri dev
 ```
 
-首次会全量编译 Rust（几分钟），之后前端是热更新。
+The first run compiles Rust from scratch (a few minutes); after that the frontend hot-reloads.
 
-开发模式使用独立的应用标识 `app.hearth.desktop.dev`（见 `src-tauri/tauri.dev.conf.json`，由 `scripts/tauri.mjs` 在 `dev` 时自动注入），数据库在 `%APPDATA%\app.hearth.desktop.dev\hearth.db`；安装版仍使用 `app.hearth.desktop`，两者数据互不影响。
+Development runs under its own app identifier `app.hearth.desktop.dev` (`src-tauri/tauri.dev.conf.json`, injected automatically for `dev` by `scripts/tauri.mjs`), so its database lives at `%APPDATA%\app.hearth.desktop.dev\hearth.db`. The installed app keeps `app.hearth.desktop` and its own data; the two never mix.
 
 ```bash
-pnpm test        # domain 层单元测试
+pnpm test        # domain unit tests
 pnpm typecheck   # tsc --noEmit
-pnpm build       # 前端产物（不含壳）
-pnpm tauri build # 出安装包
+pnpm build       # frontend bundle (without the shell)
+pnpm tauri build # installer
 ```
 
-> 打包时如果卡在下载 WiX / NSIS，是因为 Tauri 打包器不读取 Windows 系统代理。先设置代理环境变量再执行：
+> If the build hangs while downloading WiX / NSIS, it is because the Tauri bundler ignores the Windows system proxy. Set proxy environment variables first:
 >
 > ```powershell
 > $env:HTTP_PROXY='http://127.0.0.1:7897'
@@ -44,62 +44,62 @@ pnpm tauri build # 出安装包
 > pnpm tauri build
 > ```
 >
-> 只需要免安装单文件时可用 `pnpm tauri build --no-bundle`，它会跳过打包工具下载。
+> Use `pnpm tauri build --no-bundle` to produce only the standalone executable and skip the installer tool download.
 
-全局热键是进程级注册的，开发版和安装版不要同时运行，否则后启动的那个无法注册 `Ctrl+Shift+Space`。
+The global hotkey is registered per process: do not run the dev build and the installed app at the same time, or the one started later cannot register `Ctrl+Shift+Space`.
 
-## 改数据库结构
+## Changing the database schema
 
-schema 在 `src/db/schema.ts`，是全库唯一真相。
+`src/db/schema.ts` is the single source of truth.
 
 ```bash
-# 1. 改 schema.ts
-# 2. 生成迁移 SQL
+# 1. edit schema.ts
+# 2. generate migration SQL
 pnpm db:generate
-# 3. 应用启动时会自动执行 drizzle/*.sql（记在 _hearth_migrations 表里）
+# 3. drizzle/*.sql is applied automatically at startup (tracked in _hearth_migrations)
 ```
 
-| 版本 | 应用标识 | 数据库 |
+| Variant | App identifier | Database |
 |---|---|---|
-| 开发（`pnpm tauri dev`） | `app.hearth.desktop.dev` | `%APPDATA%\app.hearth.desktop.dev\hearth.db` |
-| 安装版 / 单文件 exe | `app.hearth.desktop` | `%APPDATA%\app.hearth.desktop\hearth.db` |
+| Dev (`pnpm tauri dev`) | `app.hearth.desktop.dev` | `%APPDATA%\app.hearth.desktop.dev\hearth.db` |
+| Installed app / standalone exe | `app.hearth.desktop` | `%APPDATA%\app.hearth.desktop\hearth.db` |
 
-两个数据库都可以用任何 SQLite 工具直接打开查看。
+Both database files can be opened with any SQLite tool.
 
-## 目录
+## Project layout
 
 ```
 src/
-├─ domain/    纯函数，零 IO，Vitest 全打这里
-├─ data/      TodoRepository，所有 SQL 只出现在 repo.ts
-├─ db/        schema、连接、迁移执行
-├─ components/ 展示组件
-├─ views/     五个视图
-├─ hooks/     键盘导航、撤销
-├─ stores/    UI 状态（Zustand）
-└─ capture/   全局捕获窗口的极简入口
+├─ domain/      pure functions, zero IO, covered by Vitest
+├─ data/        TodoRepository; all SQL lives in repo.ts
+├─ db/          schema, connection, migration runner
+├─ components/  presentational components
+├─ views/       five views
+├─ hooks/       keyboard navigation and undo
+├─ stores/      UI state (Zustand)
+└─ capture/     minimal entry for the global capture window
 ```
 
-UI 只认 `repo.xxx()`，不直接拼 SQL。哪天想把数据层挪到别处，只换 `src/data/repo.ts`。
+The UI only talks to `repo.xxx()` and never builds SQL. To move the data layer elsewhere one day, replace `src/data/repo.ts`.
 
-## 图标
+## Icons
 
-应用图标源文件是 `src-tauri/app-icon.png`（1024×1024）。改完后重新生成各平台尺寸：
+The icon source is `src-tauri/app-icon.png` (1024×1024). Regenerate all platform sizes with:
 
 ```bash
 pnpm tauri icon src-tauri/app-icon.png
 ```
 
-桌面端只需要 `src-tauri/icons/` 顶层的图标文件，命令顺带生成的 `icons/android`、`icons/ios` 可以删掉。
+Desktop builds only need the top-level files in `src-tauri/icons/`; the `icons/android` and `icons/ios` folders generated by the command can be deleted.
 
-## 键盘
+## Keyboard
 
-| 键 | 动作 |
+| Key | Action |
 |---|---|
-| `Ctrl+Shift+Space` | 全局捕获（任何应用里） |
-| `J` / `K` | 上下移动光标 |
-| `Space` | 完成 / 取消完成（可撤销） |
-| `Enter` | 打开详情 |
-| `T` | 排进今天 |
-| `Delete` | 删除（可撤销） |
-| `Esc` | 关闭详情 |
+| `Ctrl+Shift+Space` | Global capture (from any app) |
+| `J` / `K` | Move selection down / up |
+| `Space` | Complete / uncomplete (with undo) |
+| `Enter` | Open details |
+| `T` | Schedule for today |
+| `Delete` | Delete (with undo) |
+| `Esc` | Close details |
