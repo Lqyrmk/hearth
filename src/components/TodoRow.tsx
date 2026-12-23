@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { Checkbox } from "@/components/Checkbox";
 import { completionBadge, dueTone, formatDueBadge } from "@/domain/due";
 import { formatScheduledBadge } from "@/domain/schedule";
@@ -11,6 +12,7 @@ interface TodoRowProps {
   listName?: string | null;
   onSelect: () => void;
   onToggle: (done: boolean) => void;
+  onContextMenu: (event: MouseEvent<HTMLDivElement>) => void;
 }
 
 export function TodoRow({
@@ -20,6 +22,7 @@ export function TodoRow({
   listName,
   onSelect,
   onToggle,
+  onContextMenu,
 }: TodoRowProps) {
   const tone = dueTone(todo.dueAt, today);
   const completion =
@@ -30,7 +33,9 @@ export function TodoRow({
       role="button"
       tabIndex={-1}
       data-todo-id={todo.id}
+      aria-haspopup="menu"
       onClick={onSelect}
+      onContextMenu={onContextMenu}
       className={cn(
         "group flex cursor-default items-start gap-3 rounded-lg px-3 py-[9px] transition-colors duration-150",
         selected ? "bg-surface ring-1 ring-line" : "hover:bg-surface/55",

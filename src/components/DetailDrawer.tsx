@@ -116,28 +116,28 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
         onClick={handleClose}
         className="anim-fade absolute inset-0 bg-ink/15"
       />
-      <aside className="anim-drawer relative flex h-full w-[376px] flex-col border-l border-line bg-bg shadow-[-28px_0_64px_-36px_rgba(0,0,0,0.45)]">
-        <header className="flex items-center justify-between px-5 pb-3 pt-4">
-          <span className="text-[11px] font-medium text-ink-faint">
+      <aside className="anim-drawer relative flex h-full w-[440px] max-w-[92vw] flex-col border-l border-line bg-bg shadow-[-28px_0_64px_-36px_rgba(0,0,0,0.45)]">
+        <header className="flex items-center justify-between px-6 pb-3 pt-5">
+          <span className="text-[12px] font-medium tracking-wide text-ink-faint">
             {isDone ? "已完成" : "详情"}
           </span>
           <button
             type="button"
             onClick={handleClose}
             aria-label="关闭"
-            className="grid size-6 place-items-center rounded-md text-ink-faint transition-colors hover:bg-surface hover:text-ink"
+            className="grid size-8 place-items-center rounded-lg text-ink-faint transition-colors hover:bg-surface hover:text-ink"
           >
-            <IconClose className="size-3.5" />
+            <IconClose className="size-4" />
           </button>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-5 pb-6">
-          <div className="mb-5">
-            <div className="mb-1.5 flex items-baseline justify-between gap-2">
-              <label htmlFor="todo-title" className="text-[11px] font-medium text-ink-faint">
+        <div className="flex-1 overflow-y-auto px-6 pb-8">
+          <div className="mb-6">
+            <div className="mb-2 flex items-baseline justify-between gap-2">
+              <label htmlFor="todo-title" className="text-[12px] font-medium text-ink-faint">
                 标题
               </label>
-              <span className="text-[10px] text-ink-faint">Enter 保存 · Esc 取消</span>
+              <span className="text-[11px] text-ink-faint">Enter 保存 · Esc 取消</span>
             </div>
             <textarea
               id="todo-title"
@@ -170,13 +170,13 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
                 }
               }}
               className={cn(
-                "w-full resize-none rounded-lg border border-line bg-surface/60 px-3 py-2 text-[15.5px] font-medium leading-[1.5] tracking-[-0.01em] outline-none transition-colors placeholder:text-ink-faint hover:border-line-strong focus:border-ember/70 focus:bg-surface focus:ring-2 focus:ring-ember/15",
+                "w-full resize-none rounded-lg border border-line bg-surface/60 px-3.5 py-2.5 text-[16px] font-medium leading-[1.5] tracking-[-0.01em] outline-none transition-colors placeholder:text-ink-faint hover:border-line-strong focus:border-ember/70 focus:bg-surface focus:ring-2 focus:ring-ember/15",
                 isDone ? "text-ink-faint line-through" : "text-ink",
               )}
             />
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3.5">
             <dl className="flex flex-col gap-3">
               <Field label="安排到">
                 <DateField
@@ -200,25 +200,25 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
             {conflict ? (
               <section
                 aria-label="日期提醒"
-                className="rounded-lg border border-ember/20 bg-ember-soft/60 px-3 py-2.5"
+                className="rounded-lg border border-ember/20 bg-ember-soft/60 px-3.5 py-3"
               >
-                <p className="text-[11.5px] font-medium text-ink">安排日晚于截止日</p>
-                <p className="mt-0.5 text-[11.5px] leading-[1.55] text-ink-soft">
+                <p className="text-[12.5px] font-medium text-ink">安排日晚于截止日</p>
+                <p className="mt-1 text-[12.5px] leading-[1.6] text-ink-soft">
                   安排 {formatMonthDay(conflict.scheduledFor, today)}，截止{" "}
                   {formatMonthDay(conflict.dueAt, today)}。截止会先到，可以顺手对齐：
                 </p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
+                <div className="mt-2.5 flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => resolveConflictTodo(todo, "extend-due")}
-                    className="rounded-md border border-ember/25 bg-surface px-2 py-1 text-[11.5px] font-medium text-ember transition-colors hover:border-ember/50 hover:bg-ember-soft"
+                    className="rounded-md border border-ember/25 bg-surface px-2.5 py-1.5 text-[12.5px] font-medium text-ember transition-colors hover:border-ember/50 hover:bg-ember-soft"
                   >
                     顺延截止到 {formatMonthDay(conflict.scheduledFor, today)}
                   </button>
                   <button
                     type="button"
                     onClick={() => resolveConflictTodo(todo, "advance-schedule")}
-                    className="rounded-md px-2 py-1 text-[11.5px] text-ink-soft transition-colors hover:bg-surface hover:text-ink"
+                    className="rounded-md px-2.5 py-1.5 text-[12.5px] text-ink-soft transition-colors hover:bg-surface hover:text-ink"
                   >
                     提前安排到 {formatMonthDay(conflict.dueAt, today)}
                   </button>
@@ -237,7 +237,7 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
                       : null;
                     moveToList(todo, nextId, nextList?.name ?? null);
                   }}
-                  className="w-full appearance-none rounded-md border border-line bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none transition-colors hover:border-line-strong"
+                  className="w-full appearance-none rounded-lg border border-line bg-surface px-3 py-2 text-[13.5px] text-ink outline-none transition-colors hover:border-line-strong focus:border-ember/70 focus:ring-2 focus:ring-ember/15"
                 >
                   <option value="">未分类</option>
                   {lists.map((list) => (
@@ -250,14 +250,14 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
             </dl>
           </div>
 
-          <div className="mt-6">
-            <label htmlFor="todo-notes" className="text-[11px] font-medium text-ink-faint">
+          <div className="mt-7">
+            <label htmlFor="todo-notes" className="text-[12px] font-medium text-ink-faint">
               备注
             </label>
             <textarea
               id="todo-notes"
               value={notes}
-              rows={5}
+              rows={6}
               spellCheck={false}
               aria-label="备注"
               placeholder="补充上下文…"
@@ -279,12 +279,25 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
                   event.currentTarget.blur();
                 }
               }}
-              className="mt-1.5 w-full resize-none rounded-md bg-surface/60 px-2.5 py-2 text-[12.5px] leading-[1.6] text-ink-soft outline-none transition-colors placeholder:text-ink-faint focus:bg-surface"
+              className="mt-2 w-full resize-none rounded-lg border border-line bg-surface/60 px-3.5 py-2.5 text-[13.5px] leading-[1.65] text-ink-soft outline-none transition-colors placeholder:text-ink-faint hover:border-line-strong focus:border-ember/70 focus:bg-surface focus:ring-2 focus:ring-ember/15"
             />
           </div>
         </div>
 
-        <footer className="flex items-center justify-between border-t border-line px-5 py-3">
+        <footer className="flex items-center justify-between gap-3 border-t border-line px-6 py-4">
+          <button
+            type="button"
+            aria-label={`删除「${todo.title}」`}
+            onClick={() => {
+              removeTodo(todo);
+              onClose();
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-2 text-[13px] font-medium text-ink-soft transition-colors hover:border-danger/30 hover:bg-danger/10 hover:text-danger"
+          >
+            <IconTrash className="size-4" />
+            删除
+          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -298,25 +311,13 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
               completeTodo(todo, { completedOn: today, onSuccess: onClose });
             }}
             className={cn(
-              "rounded-md px-2.5 py-1.5 text-[12.5px] font-medium transition-colors",
+              "rounded-lg px-4 py-2 text-[13.5px] font-medium transition-colors",
               isDone
-                ? "text-ink-soft hover:bg-surface hover:text-ink"
+                ? "border border-line-strong bg-surface text-ink-soft hover:border-ink-faint hover:text-ink"
                 : "bg-ember text-white hover:brightness-105",
             )}
           >
             {isDone ? "标记未完成" : "标记完成"}
-          </button>
-
-          <button
-            type="button"
-            aria-label="删除"
-            onClick={() => {
-              removeTodo(todo);
-              onClose();
-            }}
-            className="grid size-7 place-items-center rounded-md text-ink-faint transition-colors hover:bg-danger/10 hover:text-danger"
-          >
-            <IconTrash className="size-3.5" />
           </button>
         </footer>
       </aside>
@@ -326,8 +327,8 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[56px_1fr] items-center gap-2">
-      <dt className="text-[11.5px] text-ink-faint">{label}</dt>
+    <div className="grid grid-cols-[60px_1fr] items-center gap-2">
+      <dt className="text-[12.5px] text-ink-faint">{label}</dt>
       <dd className="min-w-0">{children}</dd>
     </div>
   );

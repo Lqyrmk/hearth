@@ -14,6 +14,7 @@ export function TodoRows({ todos, today, listNames }: TodoRowsProps) {
   const selectedId = useUi((state) => state.selectedId);
   const select = useUi((state) => state.select);
   const openDetail = useUi((state) => state.openDetail);
+  const openContextMenu = useUi((state) => state.openContextMenu);
   const toggle = useToggleWithUndo();
 
   // 从同名提示点「查看已有的」跳过来时，把选中的那一条滚进视野。
@@ -37,6 +38,10 @@ export function TodoRows({ todos, today, listNames }: TodoRowsProps) {
             openDetail(todo.id);
           }}
           onToggle={(done) => toggle(todo, done)}
+          onContextMenu={(event) => {
+            event.preventDefault();
+            openContextMenu(todo.id, event.clientX, event.clientY);
+          }}
         />
       ))}
     </>

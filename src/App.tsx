@@ -7,6 +7,7 @@ import { QuickAdd } from "@/components/QuickAdd";
 import { Sidebar } from "@/components/Sidebar";
 import { TitleBar } from "@/components/TitleBar";
 import { Toasts } from "@/components/Toasts";
+import { TodoContextMenu } from "@/components/TodoContextMenu";
 import { qk } from "@/data/queries";
 import { repo } from "@/data/repo";
 import { useGlobalKeys } from "@/hooks/useGlobalKeys";
@@ -111,6 +112,7 @@ export function App() {
       </main>
 
       <DetailDrawer />
+      <TodoContextMenu />
       <CompletionDialog />
       <Toasts />
     </div>

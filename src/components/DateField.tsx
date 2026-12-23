@@ -54,7 +54,7 @@ export function DateField({
         type="button"
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "flex w-full items-center justify-between gap-2 rounded-md border border-line bg-surface px-2.5 py-1.5 text-left text-[12.5px] transition-colors hover:border-line-strong",
+          "flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-left text-[13.5px] transition-colors hover:border-line-strong focus-visible:border-ember/70",
           value ? "text-ink" : "text-ink-faint",
         )}
       >
@@ -63,38 +63,38 @@ export function DateField({
         </span>
         <IconChevronRight
           className={cn(
-            "size-3.5 shrink-0 text-ink-faint transition-transform duration-150",
+            "size-4 shrink-0 text-ink-faint transition-transform duration-150",
             open && "rotate-90",
           )}
         />
       </button>
 
       {open ? (
-        <div className="anim-fade absolute left-0 top-[calc(100%+6px)] z-30 w-full min-w-[228px] rounded-lg border border-line bg-surface p-1.5 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.25)]">
-          <div className="flex flex-wrap gap-1">
+        <div className="anim-fade absolute left-0 top-[calc(100%+6px)] z-30 w-full min-w-[260px] rounded-xl border border-line bg-surface p-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.25)]">
+          <div className="flex flex-wrap gap-1.5">
             <Preset onClick={() => choose(today)}>今天</Preset>
             <Preset onClick={() => choose(addDays(today, 1))}>明天</Preset>
             <Preset onClick={() => choose(addDays(today, 3))}>三天后</Preset>
             <Preset onClick={() => choose(addDays(today, 7))}>下周</Preset>
           </div>
 
-          <div className="my-1.5 h-px bg-line" />
+          <div className="my-2 h-px bg-line" />
 
           <input
             type="date"
             value={value ?? ""}
             onChange={(event) => choose(event.target.value || null)}
-            className="w-full rounded-md bg-transparent px-2 py-1 text-[12.5px] text-ink outline-none tnum [color-scheme:light] dark:[color-scheme:dark]"
+            className="w-full rounded-md bg-transparent px-2.5 py-1.5 text-[13px] text-ink outline-none tnum [color-scheme:light] dark:[color-scheme:dark]"
             aria-label={`${label}：选择具体日期`}
           />
 
           {allowClear && value ? (
             <>
-              <div className="my-1.5 h-px bg-line" />
+              <div className="my-2 h-px bg-line" />
               <button
                 type="button"
                 onClick={() => choose(null)}
-                className="w-full rounded-md px-2 py-1.5 text-left text-[12.5px] text-ink-soft transition-colors hover:bg-ember-soft hover:text-ember"
+                className="w-full rounded-md px-2.5 py-2 text-left text-[13px] text-ink-soft transition-colors hover:bg-ember-soft hover:text-ember"
               >
                 清除
               </button>
@@ -111,7 +111,7 @@ function Preset({ children, onClick }: { children: React.ReactNode; onClick: () 
     <button
       type="button"
       onClick={onClick}
-      className="rounded-md px-2 py-1 text-[12px] text-ink-soft transition-colors hover:bg-ember-soft hover:text-ember"
+      className="rounded-md px-2.5 py-1.5 text-[12.5px] text-ink-soft transition-colors hover:bg-ember-soft hover:text-ember"
     >
       {children}
     </button>

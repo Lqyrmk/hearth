@@ -28,6 +28,13 @@ export interface ToastOptions {
   durationMs?: number;
 }
 
+/** 列表行右键菜单：记下哪一条以及在视口哪个位置打开。 */
+export interface ContextMenuState {
+  todoId: string;
+  x: number;
+  y: number;
+}
+
 /** 完成已过安排日/截止日的条目时，等用户选「逾期完成」还是「正常完成」。 */
 export interface CompletionPrompt {
   todoId: string;
@@ -60,6 +67,11 @@ interface UiState {
   visibleIds: string[];
   setVisibleIds: (ids: string[]) => void;
 
+  /** 非空时在指定位置显示待办操作菜单 */
+  contextMenu: ContextMenuState | null;
+  openContextMenu: (todoId: string, x: number, y: number) => void;
+  closeContextMenu: () => void;
+
   /** 非空时弹窗询问完成日期；弹窗开着时全局快捷键让位 */
   completionPrompt: CompletionPrompt | null;
   askCompletion: (prompt: CompletionPrompt) => void;
@@ -83,23 +95,27 @@ function sameIds(a: string[], b: string[]): boolean {
 
 export const useUi = create<UiState>((set) => ({
   view: "today",
-  setView: (view) => set({ view, selectedId: null, detailId: null }),
+  setView: (view) => set({ view, selectedId: null, detailId: null, contextMenu: null }),
 
   listFilter: null,
-  setListFilter: (listFilter) => set({ listFilter, selectedId: null }),
+  setListFilter: (listFilter) => set({ listFilter, selectedId: null, contextMenu: null }),
 
   selectedId: null,
-  select: (selectedId) => set({ selectedId }),
+  select: (selectedId) => set({ selectedId, contextMenu: null }),
 
   detailId: null,
-  openDetail: (detailId) => set({ detailId }),
+  openDetail: (detailId) => set({ detailId, contextMenu: null }),
 
   revealTodo: (id) =>
-    set({ view: "all", listFilter: null, selectedId: id, detailId: id }),
+    set({ view: "all", listFilter: null, selectedId: id, detailId: id, contextMenu: null }),
 
   visibleIds: [],
   setVisibleIds: (ids) =>
     set((state) => (sameIds(state.visibleIds, ids) ? state : { visibleIds: ids })),
+
+  contextMenu: null,
+  openContextMenu: (todoId, x, y) => set({ contextMenu: { todoId, x, y }, selectedId: todoId }),
+  closeContextMenu: () => set({ contextMenu: null }),
 
   completionPrompt: null,
   askCompletion: (completionPrompt) => set({ completionPrompt }),
