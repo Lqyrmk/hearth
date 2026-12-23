@@ -1,0 +1,59 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { useUi } from "@/stores/ui";
+
+describe("toast store", () => {
+  beforeEach(() => {
+    useUi.setState({ toasts: [] });
+  });
+
+  it("defaults to info tone with a six-second lifetime", () => {
+    useUi.getState().toast("普通提示");
+
+    const [toast] = useUi.getState().toasts;
+    expect(toast?.tone).toBe("info");
+    expect(toast?.durationMs).toBe(6000);
+    expect(toast?.action).toBeUndefined();
+  });
+
+  it("keeps a longer lifetime for errors and preserves the undo action", () => {
+    const run = () => undefined;
+    useUi.getState().toast("没成功", { tone: "error", action: { label: "撤销", run } });
+
+    const [toast] = useUi.getState().toasts;
+    expect(toast?.tone).toBe("error");
+    expect(toast?.durationMs).toBe(8000);
+    expect(toast?.action?.label).toBe("撤销");
+  });
+
+  it("replaces an older toast with the same key", () => {
+    useUi.getState().toast("已完成", { tone: "success", key: "todo:1" });
+    useUi.getState().toast("已恢复为未完成", { tone: "info", key: "todo:1" });
+
+    const toasts = useUi.getState().toasts;
+    expect(toasts).toHaveLength(1);
+    expect(toasts[0]?.message).toBe("已恢复为未完成");
+    expect(toasts[0]?.tone).toBe("info");
+  });
+
+  it("keeps at most the three newest toasts", () => {
+    for (const message of ["第一条", "第二条", "第三条", "第四条"]) {
+      useUi.getState().toast(message, { key: message });
+    }
+
+    expect(useUi.getState().toasts.map((toast) => toast.message)).toEqual([
+      "第二条",
+      "第三条",
+      "第四条",
+    ]);
+  });
+
+  it("dismisses only the requested toast", () => {
+    useUi.getState().toast("保留");
+    useUi.getState().toast("移除");
+    const target = useUi.getState().toasts.find((toast) => toast.message === "移除");
+
+    if (target) useUi.getState().dismissToast(target.id);
+
+    expect(useUi.getState().toasts.map((toast) => toast.message)).toEqual(["保留"]);
+  });
+});
