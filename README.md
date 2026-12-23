@@ -14,6 +14,8 @@ The Today view splits todos into three groups by urgency: **overdue** (the deadl
 
 Every action leaves a non-blocking feedback bar at the bottom. Completing, uncompleting, deleting, quick-adding, rescheduling, resolving a date conflict and moving a todo to another project all offer **Undo**; creating a project and failed writes only report the result. Undo restores the previous dates, project, completion timestamp or item itself. Hovering or focusing a bar pauses its countdown, a newer action on the same todo replaces its older bar, and at most three bars are shown at once (errors stay a little longer). Editing a title or notes in the detail drawer still autosaves without a toast.
 
+Right-clicking any list row opens a small action menu at the pointer — **open details**, **complete / uncomplete**, **schedule for today** (open todos only) and **delete** — with the matching keyboard shortcut shown beside each item; selecting a row and pressing `Shift+F10` or the Menu key opens the same menu. The menu keeps itself inside the window and closes on `Esc`, an outside click or scrolling. Its actions go through the same layer as the rest of the app, so deleting from the menu gets the same Undo bar, and completing an overdue todo still asks how to count it. The detail drawer is 440px wide with larger controls, and its **Delete** action is a labelled button at the bottom left opposite the primary action, so it no longer hides as a tiny icon.
+
 - Shell: [Tauri 2](https://tauri.app) (Rust only handles windows and the global hotkey)
 - UI: React 19 + TypeScript + Vite + Tailwind v4
 - Data: SQLite (embedded through `tauri-plugin-sql`; no database to install)
@@ -104,4 +106,5 @@ Desktop builds only need the top-level files in `src-tauri/icons/`; the `icons/a
 | `Enter` | Open details |
 | `T` | Schedule for today |
 | `Delete` | Delete (with undo) |
-| `Esc` | Close details |
+| `Shift+F10` / `Menu` | Open the action menu for the selected row |
+| `Esc` | Close the menu or details |
