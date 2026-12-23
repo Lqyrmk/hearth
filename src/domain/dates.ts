@@ -74,6 +74,22 @@ export function formatWeekday(iso: IsoDate): string {
   return `周${WEEKDAY_CN[parseIsoDate(iso).getDay()]}`;
 }
 
+/**
+ * 详情里日期字段的展示文案：近三天用「今天 / 明天 / 后天」开头，
+ * 其余直接给带星期（跨年时带年份）的日期，避免「周六 · 12月26日 周六」这种重复。
+ */
+export function formatFieldDate(iso: IsoDate, today: IsoDate): string {
+  const delta = diffDays(iso, today);
+  const date = parseIsoDate(iso);
+  const sameYear = date.getFullYear() === parseIsoDate(today).getFullYear();
+  const long = sameYear ? formatLong(iso) : `${date.getFullYear()}年${formatLong(iso)}`;
+
+  if (delta === 0) return `今天 · ${long}`;
+  if (delta === 1) return `明天 · ${long}`;
+  if (delta === 2) return `后天 · ${long}`;
+  return long;
+}
+
 /** 相对今天的人话："今天" / "明天" / "逾期 3 天" / "12/16" */
 export function formatDue(iso: IsoDate, today: IsoDate): string {
   const delta = diffDays(iso, today);
