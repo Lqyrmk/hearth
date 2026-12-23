@@ -12,6 +12,8 @@ When a todo has neither a planned day nor a deadline, picking a planned day in t
 
 The Today view splits todos into three groups by urgency: **overdue** (the deadline has passed, wherever it was planned), **leftovers** (not overdue, but planned for an earlier day and still open) and **today** (not overdue, planned for today or due today). Each todo appears once, and the sidebar overdue count always matches the overdue group.
 
+Every action leaves a non-blocking feedback bar at the bottom. Completing, uncompleting, deleting, quick-adding, rescheduling, resolving a date conflict and moving a todo to another project all offer **Undo**; creating a project and failed writes only report the result. Undo restores the previous dates, project, completion timestamp or item itself. Hovering or focusing a bar pauses its countdown, a newer action on the same todo replaces its older bar, and at most three bars are shown at once (errors stay a little longer). Editing a title or notes in the detail drawer still autosaves without a toast.
+
 - Shell: [Tauri 2](https://tauri.app) (Rust only handles windows and the global hotkey)
 - UI: React 19 + TypeScript + Vite + Tailwind v4
 - Data: SQLite (embedded through `tauri-plugin-sql`; no database to install)
