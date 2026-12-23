@@ -4,6 +4,7 @@ import {
   diffDays,
   endOfMonth,
   formatDue,
+  formatFieldDate,
   formatMonthDay,
   parseIsoDate,
   startOfWeek,
@@ -86,6 +87,26 @@ describe("formatDue", () => {
 
   it("falls back to month/day beyond a week", () => {
     expect(formatDue("2026-12-30", today)).toBe("12/30");
+  });
+});
+
+describe("formatFieldDate", () => {
+  const today = "2026-12-23";
+
+  it("prefixes today, tomorrow and the day after tomorrow", () => {
+    expect(formatFieldDate("2026-12-23", today)).toBe("今天 · 12月23日 周三");
+    expect(formatFieldDate("2026-12-24", today)).toBe("明天 · 12月24日 周四");
+    expect(formatFieldDate("2026-12-25", today)).toBe("后天 · 12月25日 周五");
+  });
+
+  it("does not repeat the weekday for farther or past dates", () => {
+    expect(formatFieldDate("2026-12-26", today)).toBe("12月26日 周六");
+    expect(formatFieldDate("2026-12-20", today)).toBe("12月20日 周日");
+  });
+
+  it("keeps the year for dates outside the current year", () => {
+    expect(formatFieldDate("2027-01-01", today)).toBe("2027年1月1日 周五");
+    expect(formatFieldDate("2027-01-01", "2026-12-31")).toBe("明天 · 2027年1月1日 周五");
   });
 });
 
