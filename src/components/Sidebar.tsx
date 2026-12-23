@@ -1,7 +1,12 @@
 import { useMemo, useRef, useState } from "react";
 import { IconFlame, IconPlus } from "@/components/icons";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
-import { useCreateList, useDoneTodos, useLists, useOpenTodos } from "@/data/queries";
+import {
+  useCreateList,
+  useDoneTodos,
+  useLists,
+  useOpenTodos,
+} from "@/data/queries";
 import { endOfMonth, todayIso } from "@/domain/dates";
 import { buildLater, buildToday, openCountsByList } from "@/domain/today";
 import { cn } from "@/lib/cn";
@@ -127,6 +132,7 @@ function NewListInput() {
   /** Escape 取消时，组件卸载会触发 blur；用它吃掉那次误提交。 */
   const skipSubmit = useRef(false);
   const createList = useCreateList();
+  const toast = useUi((state) => state.toast);
 
   if (!open) {
     return (
@@ -148,7 +154,16 @@ function NewListInput() {
     }
 
     const value = name.trim();
-    if (value) createList.mutate(value);
+    if (value) {
+      createList.mutate(value, {
+        onSuccess: () => {
+          toast(`已创建项目「${value}」`, { tone: "success" });
+        },
+        onError: () => {
+          toast(`没能创建项目「${value}」，请再试一次`, { tone: "error" });
+        },
+      });
+    }
     setName("");
     setOpen(false);
   };

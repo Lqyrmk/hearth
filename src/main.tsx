@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "@/App";
+import { TodoActionsProvider } from "@/hooks/useTodoActions";
 
 /**
  * 数据都在本地，没有"网络抖动"这回事。
@@ -26,7 +27,9 @@ if (!container) throw new Error("missing #root");
 createRoot(container).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <App />
+      <TodoActionsProvider>
+        <App />
+      </TodoActionsProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

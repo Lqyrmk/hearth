@@ -1,9 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { useDeleteTodo, useRestoreTodo, useSetScheduled, useToggleTodo, qk } from "@/data/queries";
+import { qk } from "@/data/queries";
 import { todayIso } from "@/domain/dates";
 import type { Todo } from "@/domain/types";
 import { useRequestCompletion } from "@/hooks/useRequestCompletion";
+import { useTodoActions } from "@/hooks/useTodoActions";
 import { useUi } from "@/stores/ui";
 
 /**
@@ -12,11 +13,8 @@ import { useUi } from "@/stores/ui";
  */
 export function useGlobalKeys() {
   const queryClient = useQueryClient();
-  const toggle = useToggleTodo();
   const requestCompletion = useRequestCompletion();
-  const setScheduled = useSetScheduled();
-  const removeTodo = useDeleteTodo();
-  const restoreTodo = useRestoreTodo();
+  const { completeTodo, uncompleteTodo, scheduleToDay, removeTodo } = useTodoActions();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -83,31 +81,24 @@ export function useGlobalKeys() {
           if (!hit) break;
 
           // 已过安排日/截止日：先弹窗问完成日期，确认后由弹窗完成并给撤销提示。
-          if (!hit.done && requestCompletion(hit.todo)) {
+          if (!hit.done && requestCompletion(hit.todo, todayIso())) {
             event.preventDefault();
             break;
           }
 
-          toggle.mutate(
-            { id: hit.todo.id, done: !hit.done, completedOn: todayIso() },
-            {
-              onSuccess: () => {
-                state.toast(
-                  hit.done ? `已恢复「${hit.todo.title}」` : `已完成「${hit.todo.title}」`,
-                  {
-                    label: "撤销",
-                    run: () => toggle.mutate({ id: hit.todo.id, done: hit.done }),
-                  },
-                );
-              },
-            },
-          );
+          if (hit.done) {
+            uncompleteTodo(hit.todo);
+          } else {
+            completeTodo(hit.todo, { completedOn: todayIso() });
+          }
           event.preventDefault();
           break;
         }
         case "t": {
           if (!state.selectedId) break;
-          setScheduled.mutate({ id: state.selectedId, date: todayIso() });
+          const hit = lookup(state.selectedId);
+          if (!hit || hit.done) break;
+          scheduleToDay(hit.todo, todayIso());
           event.preventDefault();
           break;
         }
@@ -117,11 +108,7 @@ export function useGlobalKeys() {
           const hit = lookup(state.selectedId);
           if (!hit) break;
 
-          removeTodo.mutate(hit.todo.id);
-          state.toast(`已删除「${hit.todo.title}」`, {
-            label: "撤销",
-            run: () => restoreTodo.mutate(hit.todo.id),
-          });
+          removeTodo(hit.todo);
           event.preventDefault();
           break;
         }
@@ -132,5 +119,12 @@ export function useGlobalKeys() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [queryClient, toggle, requestCompletion, setScheduled, removeTodo, restoreTodo]);
+  }, [
+    queryClient,
+    completeTodo,
+    uncompleteTodo,
+    requestCompletion,
+    scheduleToDay,
+    removeTodo,
+  ]);
 }

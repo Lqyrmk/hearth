@@ -4,7 +4,7 @@ import { getDb } from "@/db/client";
 import { lists, todos, type ListRow, type TodoRow } from "@/db/schema";
 import { completionTimestampFor } from "@/domain/completion";
 import { toIsoDate } from "@/domain/dates";
-import type { DayCount, IsoDate, Todo, TodoList } from "@/domain/types";
+import type { DayCount, IsoDate, IsoInstant, Todo, TodoList } from "@/domain/types";
 
 /**
  * 数据网关。UI 只认这个对象，永远不直接拼 SQL。
@@ -34,6 +34,11 @@ export interface Repo {
   update(id: string, patch: TodoPatch): Promise<void>;
   complete(id: string, completedOn?: IsoDate | null): Promise<void>;
   uncomplete(id: string): Promise<void>;
+  restoreCompletion(
+    id: string,
+    completedOn: IsoDate,
+    completedAt: IsoInstant | null,
+  ): Promise<void>;
   remove(id: string): Promise<void>;
   restore(id: string): Promise<void>;
   setScheduled(id: string, date: IsoDate | null): Promise<void>;
@@ -218,6 +223,20 @@ export const repo: Repo = {
         completedAt: null,
         completedOn: null,
         updatedAt: new Date().toISOString(),
+      })
+      .where(eq(todos.id, id));
+  },
+
+  async restoreCompletion(id, completedOn, completedAt) {
+    const db = await getDb();
+    const now = new Date();
+    await db
+      .update(todos)
+      .set({
+        status: "done",
+        completedOn,
+        completedAt: completedAt ?? completionTimestampFor(completedOn, now),
+        updatedAt: now.toISOString(),
       })
       .where(eq(todos.id, id));
   },

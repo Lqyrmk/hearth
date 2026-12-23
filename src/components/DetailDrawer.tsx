@@ -2,23 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { DateField } from "@/components/DateField";
 import { IconClose, IconTrash } from "@/components/icons";
 import {
-  useDeleteTodo,
   useDoneTodos,
   useLists,
   useOpenTodos,
-  useRestoreTodo,
-  useToggleTodo,
   useUpdateTodo,
 } from "@/data/queries";
 import { formatMonthDay, todayIso } from "@/domain/dates";
-import {
-  resolveScheduleConflict,
-  scheduleChange,
-  scheduleConflict,
-  type ConflictResolution,
-} from "@/domain/schedule";
+import { scheduleConflict } from "@/domain/schedule";
 import type { Todo } from "@/domain/types";
 import { useRequestCompletion } from "@/hooks/useRequestCompletion";
+import { useTodoActions } from "@/hooks/useTodoActions";
 import { cn } from "@/lib/cn";
 import { useUi } from "@/stores/ui";
 
@@ -38,11 +31,16 @@ export function DetailDrawer() {
 function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
   const { data: lists = [] } = useLists();
   const update = useUpdateTodo();
-  const toggle = useToggleTodo();
   const requestCompletion = useRequestCompletion();
-  const remove = useDeleteTodo();
-  const restore = useRestoreTodo();
-  const toast = useUi((state) => state.toast);
+  const {
+    completeTodo,
+    uncompleteTodo,
+    removeTodo,
+    rescheduleTodo,
+    setDueTodo,
+    moveToList,
+    resolveConflictTodo,
+  } = useTodoActions();
 
   const [title, setTitle] = useState(todo.title);
   const [notes, setNotes] = useState(todo.notes ?? "");
@@ -109,11 +107,6 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
   const isDone = todo.status === "done";
   const today = todayIso();
   const conflict = scheduleConflict(todo);
-
-  const resolveConflict = (resolution: ConflictResolution) => {
-    const patch = resolveScheduleConflict(todo, resolution);
-    if (patch) update.mutate({ id: todo.id, patch });
-  };
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
@@ -190,9 +183,7 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
                   label="安排到"
                   value={todo.scheduledFor}
                   placeholder="还没安排"
-                  onChange={(value) =>
-                    update.mutate({ id: todo.id, patch: scheduleChange(todo, value) })
-                  }
+                  onChange={(value) => rescheduleTodo(todo, value)}
                 />
               </Field>
 
@@ -201,7 +192,7 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
                   label="截止"
                   value={todo.dueAt}
                   placeholder="没有截止日"
-                  onChange={(value) => update.mutate({ id: todo.id, patch: { dueAt: value } })}
+                  onChange={(value) => setDueTodo(todo, value)}
                 />
               </Field>
             </dl>
@@ -219,14 +210,14 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   <button
                     type="button"
-                    onClick={() => resolveConflict("extend-due")}
+                    onClick={() => resolveConflictTodo(todo, "extend-due")}
                     className="rounded-md border border-ember/25 bg-surface px-2 py-1 text-[11.5px] font-medium text-ember transition-colors hover:border-ember/50 hover:bg-ember-soft"
                   >
                     顺延截止到 {formatMonthDay(conflict.scheduledFor, today)}
                   </button>
                   <button
                     type="button"
-                    onClick={() => resolveConflict("advance-schedule")}
+                    onClick={() => resolveConflictTodo(todo, "advance-schedule")}
                     className="rounded-md px-2 py-1 text-[11.5px] text-ink-soft transition-colors hover:bg-surface hover:text-ink"
                   >
                     提前安排到 {formatMonthDay(conflict.dueAt, today)}
@@ -239,9 +230,13 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
               <Field label="项目">
                 <select
                   value={todo.listId ?? ""}
-                  onChange={(event) =>
-                    update.mutate({ id: todo.id, patch: { listId: event.target.value || null } })
-                  }
+                  onChange={(event) => {
+                    const nextId = event.target.value || null;
+                    const nextList = nextId
+                      ? lists.find((list) => list.id === nextId) ?? null
+                      : null;
+                    moveToList(todo, nextId, nextList?.name ?? null);
+                  }}
                   className="w-full appearance-none rounded-md border border-line bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none transition-colors hover:border-line-strong"
                 >
                   <option value="">未分类</option>
@@ -295,15 +290,12 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
             onClick={() => {
               flushDrafts();
               if (isDone) {
-                toggle.mutate({ id: todo.id, done: false });
+                uncompleteTodo(todo);
                 return;
               }
               // 已过安排日/截止日：弹窗选完日期后由 CompletionDialog 完成并关抽屉。
               if (requestCompletion(todo, today)) return;
-              toggle.mutate(
-                { id: todo.id, done: true, completedOn: today },
-                { onSuccess: onClose },
-              );
+              completeTodo(todo, { completedOn: today, onSuccess: onClose });
             }}
             className={cn(
               "rounded-md px-2.5 py-1.5 text-[12.5px] font-medium transition-colors",
@@ -319,12 +311,8 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
             type="button"
             aria-label="删除"
             onClick={() => {
-              remove.mutate(todo.id);
+              removeTodo(todo);
               onClose();
-              toast(`已删除「${todo.title}」`, {
-                label: "撤销",
-                run: () => restore.mutate(todo.id),
-              });
             }}
             className="grid size-7 place-items-center rounded-md text-ink-faint transition-colors hover:bg-danger/10 hover:text-danger"
           >

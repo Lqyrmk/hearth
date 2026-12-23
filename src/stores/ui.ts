@@ -4,10 +4,28 @@ import type { IsoDate } from "@/domain/types";
 
 export type ViewKey = "today" | "all" | "later" | "done" | "stats";
 
+export type ToastTone = "success" | "info" | "error";
+
+export interface ToastAction {
+  label: string;
+  run: () => void | Promise<void>;
+}
+
 export interface Toast {
   id: string;
+  /** 同一个 key 的新提示会替换旧提示，避免同一待办的撤销快照过期。 */
+  key?: string;
   message: string;
-  action?: { label: string; run: () => void };
+  tone: ToastTone;
+  action?: ToastAction;
+  durationMs: number;
+}
+
+export interface ToastOptions {
+  tone?: ToastTone;
+  action?: ToastAction;
+  key?: string;
+  durationMs?: number;
 }
 
 /** 完成已过安排日/截止日的条目时，等用户选「逾期完成」还是「正常完成」。 */
@@ -48,11 +66,16 @@ interface UiState {
   dismissCompletion: () => void;
 
   toasts: Toast[];
-  toast: (message: string, action?: Toast["action"]) => void;
+  toast: (message: string, options?: ToastOptions) => void;
   dismissToast: (id: string) => void;
 }
 
-const TOAST_TTL = 5200;
+const MAX_TOASTS = 3;
+const DEFAULT_DURATION: Record<ToastTone, number> = {
+  success: 6000,
+  info: 6000,
+  error: 8000,
+};
 
 function sameIds(a: string[], b: string[]): boolean {
   return a.length === b.length && a.every((id, index) => id === b[index]);
@@ -84,12 +107,23 @@ export const useUi = create<UiState>((set) => ({
 
   toasts: [],
 
-  toast: (message, action) => {
+  toast: (message, options) => {
     const id = uuidv7();
-    set((state) => ({ toasts: [...state.toasts, { id, message, action }] }));
-    window.setTimeout(() => {
-      set((state) => ({ toasts: state.toasts.filter((toast) => toast.id !== id) }));
-    }, TOAST_TTL);
+    const tone = options?.tone ?? "info";
+    const next: Toast = {
+      id,
+      key: options?.key,
+      message,
+      tone,
+      action: options?.action,
+      durationMs: options?.durationMs ?? DEFAULT_DURATION[tone],
+    };
+    set((state) => {
+      const kept = options?.key
+        ? state.toasts.filter((toast) => toast.key !== options.key)
+        : state.toasts;
+      return { toasts: [...kept, next].slice(-MAX_TOASTS) };
+    });
   },
 
   dismissToast: (id) =>

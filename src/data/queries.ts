@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { repo, type NewTodoInput, type TodoPatch } from "@/data/repo";
 import { todayIso } from "@/domain/dates";
 import { findOpenDuplicates } from "@/domain/duplicates";
-import type { IsoDate, Todo } from "@/domain/types";
+import type { IsoDate, IsoInstant, Todo } from "@/domain/types";
 
 export const qk = {
   lists: ["lists"] as const,
@@ -149,6 +149,23 @@ export function useRestoreTodo() {
   const refresh = useRefresh();
   return useMutation({
     mutationFn: (id: string) => repo.restore(id),
+    onSettled: refresh,
+  });
+}
+
+/** 撤销「取消完成」：写回原来的完成日期和完成时间，不动热力图与已完成的排序。 */
+export function useRestoreCompletion() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({
+      id,
+      completedOn,
+      completedAt,
+    }: {
+      id: string;
+      completedOn: IsoDate;
+      completedAt: IsoInstant | null;
+    }) => repo.restoreCompletion(id, completedOn, completedAt),
     onSettled: refresh,
   });
 }

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
-import { useToggleTodo } from "@/data/queries";
 import { formatLong } from "@/domain/dates";
 import type { IsoDate } from "@/domain/types";
+import { useTodoActions } from "@/hooks/useTodoActions";
 import { useUi } from "@/stores/ui";
 
 /**
@@ -12,8 +12,7 @@ import { useUi } from "@/stores/ui";
 export function CompletionDialog() {
   const prompt = useUi((state) => state.completionPrompt);
   const dismiss = useUi((state) => state.dismissCompletion);
-  const toast = useUi((state) => state.toast);
-  const toggle = useToggleTodo();
+  const { completeTodo } = useTodoActions();
 
   useEffect(() => {
     if (!prompt) return;
@@ -38,14 +37,11 @@ export function CompletionDialog() {
     const fromDrawer = ui.detailId === todoId;
 
     dismiss();
-    toggle.mutate(
-      { id: todoId, done: true, completedOn },
+    completeTodo(
+      { id: todoId, title },
       {
+        completedOn,
         onSuccess: () => {
-          toast(`已完成「${title}」`, {
-            label: "撤销",
-            run: () => toggle.mutate({ id: todoId, done: false }),
-          });
           const current = useUi.getState();
           if (fromDrawer && current.detailId === todoId) current.openDetail(null);
         },

@@ -64,10 +64,12 @@ export function App() {
         if (open.some((todo) => todo.id === id)) {
           useUi.getState().revealTodo(id);
         } else {
-          useUi.getState().toast("那条待办已经不在了");
+          useUi.getState().toast("那条待办已经不在了", { tone: "info" });
         }
       } catch {
-        if (!disposed) useUi.getState().toast("没能打开那条待办，请再试一次");
+        if (!disposed) {
+          useUi.getState().toast("没能打开那条待办，请再试一次", { tone: "error" });
+        }
       }
     });
 

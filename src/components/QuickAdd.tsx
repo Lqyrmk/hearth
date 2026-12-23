@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import { DuplicatePrompt } from "@/components/DuplicatePrompt";
 import { IconPlus } from "@/components/icons";
-import { useCreateTodo, useDuplicateCheck } from "@/data/queries";
+import { useDuplicateCheck } from "@/data/queries";
 import { todayIso } from "@/domain/dates";
 import type { IsoDate, Todo, TodoList } from "@/domain/types";
+import { useTodoActions } from "@/hooks/useTodoActions";
 import { useUi } from "@/stores/ui";
 
 interface QuickAddProps {
@@ -32,12 +33,12 @@ export function QuickAdd({
   const sequenceRef = useRef(0);
 
   const checkDuplicates = useDuplicateCheck();
-  const create = useCreateTodo();
+  const { createTodo, isCreating } = useTodoActions();
   const toast = useUi((state) => state.toast);
   const today = todayIso();
 
-  const createTodo = (value: string) => {
-    create.mutate(
+  const submitNew = (value: string) => {
+    createTodo(
       { title: value, scheduledFor, listId },
       {
         onSuccess: () => {
@@ -47,9 +48,6 @@ export function QuickAdd({
           setChecking(false);
           requestAnimationFrame(() => inputRef.current?.focus());
         },
-        onError: () => {
-          toast(`没能创建「${value}」，请再试一次`);
-        },
       },
     );
   };
@@ -57,7 +55,7 @@ export function QuickAdd({
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     const value = title.trim();
-    if (!value || checking || create.isPending) return;
+    if (!value || checking || isCreating) return;
 
     // 已经提示过同名，用户又在输入框里按了回车：按更安全的默认项处理。
     if (duplicate) {
@@ -75,10 +73,10 @@ export function QuickAdd({
         setDuplicate({ title: value, matches, lists });
         return;
       }
-      createTodo(value);
+      submitNew(value);
     } catch {
       if (sequence === sequenceRef.current) {
-        toast("没能检查同名待办，请再试一次");
+        toast("没能检查同名待办，请再试一次", { tone: "error" });
       }
     } finally {
       if (sequence === sequenceRef.current) setChecking(false);
@@ -98,12 +96,12 @@ export function QuickAdd({
   };
 
   const createAnyway = () => {
-    if (!duplicate || create.isPending) return;
-    createTodo(duplicate.title);
+    if (!duplicate || isCreating) return;
+    submitNew(duplicate.title);
   };
 
   const dismissDuplicate = () => {
-    if (create.isPending) return;
+    if (isCreating) return;
     sequenceRef.current += 1;
     setDuplicate(null);
     setChecking(false);
@@ -130,7 +128,7 @@ export function QuickAdd({
           matches={duplicate.matches}
           lists={duplicate.lists}
           today={today}
-          creating={create.isPending}
+          creating={isCreating}
           onView={viewExisting}
           onCreateAnyway={createAnyway}
         />
@@ -141,7 +139,7 @@ export function QuickAdd({
         <input
           ref={inputRef}
           value={title}
-          disabled={create.isPending}
+          disabled={isCreating}
           onChange={(event) => {
             sequenceRef.current += 1;
             setTitle(event.target.value);
@@ -153,7 +151,7 @@ export function QuickAdd({
           spellCheck={false}
         />
         <kbd className="rounded border border-line px-1.5 py-px text-[10px] text-ink-faint">
-          {checking || create.isPending ? "…" : "⏎"}
+          {checking || isCreating ? "…" : "⏎"}
         </kbd>
       </label>
     </form>
