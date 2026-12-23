@@ -1,6 +1,6 @@
 [package]
 name = "hearth"
-version = "0.3.0"
+version = "0.3.1"
 description = "hearth — a personal todo list with a heatmap"
 authors = ["hearth"]
 edition = "2024"
