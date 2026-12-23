@@ -16,6 +16,8 @@ Every action leaves a non-blocking feedback bar at the bottom. Completing, uncom
 
 Right-clicking any list row opens a small action menu at the pointer — **open details**, **complete / uncomplete**, **schedule for today** (open todos only) and **delete** — with the matching keyboard shortcut shown beside each item; selecting a row and pressing `Shift+F10` or the Menu key opens the same menu. The menu keeps itself inside the window and closes on `Esc`, an outside click or scrolling. Its actions go through the same layer as the rest of the app, so deleting from the menu gets the same Undo bar, and completing an overdue todo still asks how to count it. The detail drawer is 440px wide with larger controls, and its **Delete** action is a labelled button at the bottom left opposite the primary action, so it no longer hides as a tiny icon.
 
+The **planned** and **deadline** fields open a hand-drawn month calendar rather than the browser's native date control. It starts each week on Monday, shows 5–6 rows for the month, keeps adjacent-month days clickable, marks today with a small ember dot and fills the chosen day in ember; quick presets (Today / Tomorrow / In 3 days / Next week) and **Clear** sit in the footer. Arrow keys move by day or week, `Home` / `End` jump to the ends of the week, `PageUp` / `PageDown` change month, `Enter` picks the focused day, and `Esc` closes only the calendar while the drawer stays open. The popover floats above the drawer so scrolling never clips it, and flips above the field when there is no room below.
+
 - Shell: [Tauri 2](https://tauri.app) (Rust only handles windows and the global hotkey)
 - UI: React 19 + TypeScript + Vite + Tailwind v4
 - Data: SQLite (embedded through `tauri-plugin-sql`; no database to install)
@@ -107,4 +109,5 @@ Desktop builds only need the top-level files in `src-tauri/icons/`; the `icons/a
 | `T` | Schedule for today |
 | `Delete` | Delete (with undo) |
 | `Shift+F10` / `Menu` | Open the action menu for the selected row |
-| `Esc` | Close the menu or details |
+| `←` `→` `↑` `↓` / `PageUp` `PageDown` | Move by day or week / change month inside the date picker |
+| `Esc` | Close the date picker, menu or details |
