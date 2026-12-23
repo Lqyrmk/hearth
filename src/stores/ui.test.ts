@@ -57,3 +57,54 @@ describe("toast store", () => {
     expect(useUi.getState().toasts.map((toast) => toast.message)).toEqual(["保留"]);
   });
 });
+
+describe("context menu store", () => {
+  beforeEach(() => {
+    useUi.setState({
+      view: "today",
+      listFilter: null,
+      selectedId: null,
+      detailId: null,
+      contextMenu: null,
+    });
+  });
+
+  it("opens the menu on the clicked row and selects it", () => {
+    useUi.getState().openContextMenu("todo-1", 120, 90);
+
+    expect(useUi.getState().contextMenu).toEqual({ todoId: "todo-1", x: 120, y: 90 });
+    expect(useUi.getState().selectedId).toBe("todo-1");
+  });
+
+  it("closes the menu when the detail drawer opens", () => {
+    useUi.getState().openContextMenu("todo-1", 120, 90);
+    useUi.getState().openDetail("todo-1");
+
+    expect(useUi.getState().contextMenu).toBeNull();
+    expect(useUi.getState().detailId).toBe("todo-1");
+  });
+
+  it("closes the menu on view, filter and selection changes", () => {
+    const ui = useUi.getState();
+
+    ui.openContextMenu("todo-1", 120, 90);
+    ui.setView("all");
+    expect(useUi.getState().contextMenu).toBeNull();
+
+    ui.openContextMenu("todo-1", 120, 90);
+    ui.setListFilter("list-1");
+    expect(useUi.getState().contextMenu).toBeNull();
+
+    ui.openContextMenu("todo-1", 120, 90);
+    ui.select("todo-2");
+    expect(useUi.getState().contextMenu).toBeNull();
+  });
+
+  it("keeps the current selection when the menu is dismissed", () => {
+    useUi.getState().openContextMenu("todo-1", 120, 90);
+    useUi.getState().closeContextMenu();
+
+    expect(useUi.getState().contextMenu).toBeNull();
+    expect(useUi.getState().selectedId).toBe("todo-1");
+  });
+});
