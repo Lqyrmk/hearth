@@ -15,7 +15,8 @@ A personal todo app with a 52-week activity heatmap and a global capture window.
 - **52-week heatmap**: every created todo and every completion adds a mark to its day. Completing an overdue todo asks whether it was finished today or backfilled to its planned day / deadline.
 - **Fast actions**: right-click any row (or press `Shift+F10`) for details, complete, schedule for today and delete. Every action leaves a bottom feedback bar with **Undo**.
 - **Detail drawer**: planned day, deadline, project and notes, with date-conflict hints and one-click fixes. Date fields use a built-in month calendar.
-- **Stats & themes**: full-year heatmap in Stats; light and dark follow the system.
+- **Themes**: six colour schemes — **Ember**, **Mist**, **Moss**, **Celadon**, **Rose** and **Mono** — each with light and dark variants. The theme button in the sidebar opens a palette panel where every card shows a mini app preview and five colour swatches; picking one applies it live across the app and the capture window. Light, dark or follow-system modes are in the same panel.
+- **Stats**: full-year heatmap in Stats, coloured by the current theme.
 
 ## Install
 
