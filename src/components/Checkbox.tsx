@@ -21,7 +21,7 @@ export function Checkbox({ checked, onChange, label }: CheckboxProps) {
       className={cn(
         "mt-[3px] grid size-[17px] shrink-0 place-items-center rounded-full border transition-[background-color,border-color,transform] duration-150 active:scale-90",
         checked
-          ? "border-ember bg-ember text-white"
+          ? "border-ember bg-ember text-on-ember"
           : "border-line-strong hover:border-ember hover:bg-ember-soft",
       )}
     >

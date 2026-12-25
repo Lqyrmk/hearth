@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import packageJson from "../../package.json";
 import { IconFlame, IconPlus } from "@/components/icons";
-import { ThemeSwitch } from "@/components/ThemeSwitch";
+import { ThemePicker } from "@/components/ThemePicker";
 import {
   useCreateList,
   useDoneTodos,
@@ -90,7 +90,7 @@ export function Sidebar() {
       </div>
 
       <div className="mt-auto flex items-center justify-between border-t border-line/70 px-3 py-2.5">
-        <ThemeSwitch />
+        <ThemePicker />
         <span className="text-[10.5px] text-ink-faint">v{packageJson.version}</span>
       </div>
     </aside>

@@ -306,7 +306,7 @@ export function DateField({
                       const selected = cell.date === value;
                       const isToday = cell.date === today;
                       const tone = selected
-                        ? "bg-ember font-semibold text-white shadow-[0_2px_8px_-2px_rgba(194,65,12,0.5)]"
+                        ? "bg-ember font-semibold text-on-ember shadow-[0_2px_8px_-2px_rgba(0,0,0,0.28)]"
                         : isToday
                           ? "bg-ember-soft/80 font-semibold text-ember hover:bg-ember-soft"
                           : cell.inMonth

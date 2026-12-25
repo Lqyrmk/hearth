@@ -314,7 +314,7 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
               "rounded-lg px-4 py-2 text-[13.5px] font-medium transition-colors",
               isDone
                 ? "border border-line-strong bg-surface text-ink-soft hover:border-ink-faint hover:text-ink"
-                : "bg-ember text-white hover:brightness-105",
+                : "bg-ember text-on-ember hover:brightness-105",
             )}
           >
             {isDone ? "标记未完成" : "标记完成"}

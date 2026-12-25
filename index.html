@@ -6,16 +6,22 @@
     <title>hearth</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script>
-      // 在首帧之前决定主题，避免闪烁
+      // 在首帧之前决定明暗和配色，避免闪烁。
+      // 主题 id 白名单需与 src/lib/themes.ts 保持一致；配色变量在 src/styles/index.css。
       try {
-        const saved = localStorage.getItem("hearth.theme");
+        const savedMode = localStorage.getItem("hearth.theme");
         const dark =
-          saved === "dark" ||
-          ((!saved || saved === "system") &&
+          savedMode === "dark" ||
+          ((!savedMode || savedMode === "system") &&
             window.matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.classList.toggle("dark", dark);
+        const presets = ["ember", "mist", "moss", "celadon", "rose", "mono"];
+        const savedPreset = localStorage.getItem("hearth.preset");
+        document.documentElement.dataset.theme = presets.includes(savedPreset)
+          ? savedPreset
+          : "ember";
       } catch {
-        /* ignore */
+        document.documentElement.dataset.theme = "ember";
       }
     </script>
   </head>

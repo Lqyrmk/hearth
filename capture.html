@@ -6,15 +6,21 @@
     <title>hearth capture</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script>
+      // 首帧先套上已保存的明暗和配色；之后主窗口切换主题时由 capture/main.tsx 监听事件同步。
       try {
-        const saved = localStorage.getItem("hearth.theme");
+        const savedMode = localStorage.getItem("hearth.theme");
         const dark =
-          saved === "dark" ||
-          ((!saved || saved === "system") &&
+          savedMode === "dark" ||
+          ((!savedMode || savedMode === "system") &&
             window.matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.classList.toggle("dark", dark);
+        const presets = ["ember", "mist", "moss", "celadon", "rose", "mono"];
+        const savedPreset = localStorage.getItem("hearth.preset");
+        document.documentElement.dataset.theme = presets.includes(savedPreset)
+          ? savedPreset
+          : "ember";
       } catch {
-        /* ignore */
+        document.documentElement.dataset.theme = "ember";
       }
     </script>
   </head>

@@ -19,6 +19,7 @@
   --color-ink-faint: var(--ink-faint);
   --color-ember: var(--ember);
   --color-ember-soft: var(--ember-soft);
+  --color-on-ember: var(--on-ember);
   --color-danger: var(--danger);
 
   --radius-xs: 5px;
@@ -29,9 +30,29 @@
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ------------------------------------------------------------------
+   配色方案
+   所有主题共用同一组语义 token。加新主题时：
+   1. 在 src/lib/themes.ts 里加元数据；
+   2. 在这里补齐浅色 [data-theme="id"] 和深色两段变量；
+   3. 把 id 加进 index.html 与 capture.html 的首帧脚本白名单。
+
+   data-theme 可以挂在任意元素上：主题选择面板里的预览卡片就是靠
+   嵌套的 data-theme 直接复用这套 token，所以预览颜色永远与实际一致。
+   --on-ember 是强调色/深热力格上的文字颜色，随主题变化。
+   ------------------------------------------------------------------ */
 :root {
   color-scheme: light;
+}
 
+.dark {
+  color-scheme: dark;
+}
+
+/* ---------------- 浅色 ---------------- */
+
+:root,
+[data-theme="ember"] {
   --bg: #fbf9f6;
   --panel: #f3efe8;
   --surface: #ffffff;
@@ -42,6 +63,7 @@
   --ink-faint: #a89f93;
   --ember: #c2410c;
   --ember-soft: #fbeee5;
+  --on-ember: #ffffff;
   --danger: #b42318;
 
   --heat-0: #ece5da;
@@ -51,9 +73,117 @@
   --heat-4: #b8541f;
 }
 
-.dark {
-  color-scheme: dark;
+[data-theme="mist"] {
+  --bg: #f6f8fc;
+  --panel: #ebf1f8;
+  --surface: #ffffff;
+  --line: #dce5f0;
+  --line-strong: #c3d1e3;
+  --ink: #111827;
+  --ink-soft: #59677d;
+  --ink-faint: #93a1b5;
+  --ember: #2563eb;
+  --ember-soft: #e8f0ff;
+  --on-ember: #ffffff;
+  --danger: #b42318;
 
+  --heat-0: #e3eaf3;
+  --heat-1: #c9dafb;
+  --heat-2: #9bbcf7;
+  --heat-3: #5b8def;
+  --heat-4: #2563eb;
+}
+
+[data-theme="moss"] {
+  --bg: #f7f9f4;
+  --panel: #eef2e8;
+  --surface: #ffffff;
+  --line: #dfe6d5;
+  --line-strong: #c8d3bc;
+  --ink: #161d15;
+  --ink-soft: #5c6b59;
+  --ink-faint: #96a390;
+  --ember: #3f7d4a;
+  --ember-soft: #e8f2e7;
+  --on-ember: #ffffff;
+  --danger: #b42318;
+
+  --heat-0: #e3e9dc;
+  --heat-1: #cfe4c3;
+  --heat-2: #a3cf98;
+  --heat-3: #5c9f5d;
+  --heat-4: #3f7d4a;
+}
+
+[data-theme="celadon"] {
+  --bg: #f5faf9;
+  --panel: #eaf4f2;
+  --surface: #ffffff;
+  --line: #d6e6e3;
+  --line-strong: #b9d3ce;
+  --ink: #10201f;
+  --ink-soft: #557170;
+  --ink-faint: #90a9a6;
+  --ember: #0f766e;
+  --ember-soft: #e0f2ef;
+  --on-ember: #ffffff;
+  --danger: #b42318;
+
+  --heat-0: #dcebe8;
+  --heat-1: #bfe4de;
+  --heat-2: #8bcbc1;
+  --heat-3: #439a8e;
+  --heat-4: #0f766e;
+}
+
+[data-theme="rose"] {
+  --bg: #fbf7f8;
+  --panel: #f6edef;
+  --surface: #ffffff;
+  --line: #eedde1;
+  --line-strong: #dfc5cc;
+  --ink: #221519;
+  --ink-soft: #7b5f68;
+  --ink-faint: #b0939b;
+  --ember: #be3b64;
+  --ember-soft: #fbe8ee;
+  --on-ember: #ffffff;
+  --danger: #b42318;
+
+  --heat-0: #f0e0e4;
+  --heat-1: #f6cbd8;
+  --heat-2: #eea0b6;
+  --heat-3: #e0688d;
+  --heat-4: #be3b64;
+}
+
+[data-theme="mono"] {
+  --bg: #f7f7f6;
+  --panel: #eeeeec;
+  --surface: #ffffff;
+  --line: #e0e0dd;
+  --line-strong: #c9c9c5;
+  --ink: #18181b;
+  --ink-soft: #616167;
+  --ink-faint: #99999f;
+  --ember: #27272a;
+  --ember-soft: #ededec;
+  --on-ember: #ffffff;
+  --danger: #b42318;
+
+  --heat-0: #e8e8e6;
+  --heat-1: #d4d4d1;
+  --heat-2: #aeaeaa;
+  --heat-3: #7c7c78;
+  --heat-4: #27272a;
+}
+
+/* ---------------- 深色 ---------------- */
+/* 同时覆盖主窗口（html.dark[data-theme]）和嵌在深色页面里的浅色主题预览卡片。 */
+
+.dark,
+[data-theme="ember"].dark,
+.dark [data-theme="ember"] {
   --bg: #141210;
   --panel: #191512;
   --surface: #211d19;
@@ -64,6 +194,7 @@
   --ink-faint: #6d655e;
   --ember: #e2703a;
   --ember-soft: #2b1a11;
+  --on-ember: #ffffff;
   --danger: #f27a6c;
 
   --heat-0: #241f1b;
@@ -71,6 +202,116 @@
   --heat-2: #7c411f;
   --heat-3: #b25a24;
   --heat-4: #e2703a;
+}
+
+[data-theme="mist"].dark,
+.dark [data-theme="mist"] {
+  --bg: #0d1117;
+  --panel: #131a24;
+  --surface: #19222f;
+  --line: #263141;
+  --line-strong: #3a4a60;
+  --ink: #eef3fa;
+  --ink-soft: #96a6ba;
+  --ink-faint: #66768a;
+  --ember: #7ab0ff;
+  --ember-soft: #182a44;
+  --on-ember: #0b1220;
+  --danger: #ff7b72;
+
+  --heat-0: #1b2533;
+  --heat-1: #1f3a63;
+  --heat-2: #2f5fa8;
+  --heat-3: #4d89e3;
+  --heat-4: #7ab0ff;
+}
+
+[data-theme="moss"].dark,
+.dark [data-theme="moss"] {
+  --bg: #0f1410;
+  --panel: #141b15;
+  --surface: #1b241c;
+  --line: #283329;
+  --line-strong: #3b4a3d;
+  --ink: #eef4ec;
+  --ink-soft: #98a797;
+  --ink-faint: #6b7a6b;
+  --ember: #82c68d;
+  --ember-soft: #1b2b1e;
+  --on-ember: #0d1a10;
+  --danger: #f27a6c;
+
+  --heat-0: #1c261d;
+  --heat-1: #223d27;
+  --heat-2: #33603b;
+  --heat-3: #4f8f58;
+  --heat-4: #82c68d;
+}
+
+[data-theme="celadon"].dark,
+.dark [data-theme="celadon"] {
+  --bg: #0b1514;
+  --panel: #101d1c;
+  --surface: #152726;
+  --line: #213a38;
+  --line-strong: #325350;
+  --ink: #edf7f5;
+  --ink-soft: #93adaa;
+  --ink-faint: #647f7c;
+  --ember: #5fd1c2;
+  --ember-soft: #12312e;
+  --on-ember: #06201d;
+  --danger: #f27a6c;
+
+  --heat-0: #182a29;
+  --heat-1: #1d403e;
+  --heat-2: #2a6560;
+  --heat-3: #43958c;
+  --heat-4: #5fd1c2;
+}
+
+[data-theme="rose"].dark,
+.dark [data-theme="rose"] {
+  --bg: #150f12;
+  --panel: #1c1418;
+  --surface: #261b21;
+  --line: #372830;
+  --line-strong: #4d3742;
+  --ink: #f7eef1;
+  --ink-soft: #b39aa4;
+  --ink-faint: #806973;
+  --ember: #f28aac;
+  --ember-soft: #341b26;
+  --on-ember: #2a0c16;
+  --danger: #ff8175;
+
+  --heat-0: #291a20;
+  --heat-1: #44202f;
+  --heat-2: #6d2f45;
+  --heat-3: #a44d69;
+  --heat-4: #f28aac;
+}
+
+[data-theme="mono"].dark,
+.dark [data-theme="mono"] {
+  --bg: #0f0f10;
+  --panel: #161617;
+  --surface: #1d1d1f;
+  --line: #2a2a2d;
+  --line-strong: #3d3d41;
+  --ink: #f2f2f3;
+  --ink-soft: #a3a3a8;
+  --ink-faint: #6c6c71;
+  --ember: #ececee;
+  --ember-soft: #26262a;
+  --on-ember: #141416;
+  --danger: #ff7b72;
+
+  --heat-0: #1c1c1e;
+  --heat-1: #2f2f33;
+  --heat-2: #4b4b50;
+  --heat-3: #7e7e84;
+  --heat-4: #ececee;
 }
 
 @layer base {

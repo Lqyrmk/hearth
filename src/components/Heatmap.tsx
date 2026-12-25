@@ -141,7 +141,7 @@ export function WeekStrip({ counts }: { counts: DayCount[] }) {
               className="grid h-[26px] w-full place-items-center rounded-[5px] text-[10px] tnum"
               style={{
                 background: `var(--heat-${level})`,
-                color: level >= 3 ? "#fff" : "var(--ink-soft)",
+                color: level >= 3 ? "var(--on-ember)" : "var(--ink-soft)",
                 boxShadow: isToday ? "0 0 0 1.5px var(--ember)" : undefined,
               }}
               title={`${formatLong(date)} · ${

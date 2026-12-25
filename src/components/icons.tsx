@@ -90,6 +90,17 @@ export function IconCalendar(props: IconProps) {
   );
 }
 
+export function IconPalette(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M8 2.2a5.8 5.8 0 1 0 0 11.6c.9 0 1.4-.5 1.4-1.2 0-.4-.2-.7-.4-1-.2-.3-.3-.5-.3-.8 0-.6.5-1 1.1-1h1.2a2.8 2.8 0 0 0 2.8-2.8c0-2.7-2.6-4.8-5.8-4.8Z" />
+      <circle cx="5.2" cy="7" r=".7" fill="currentColor" stroke="none" />
+      <circle cx="7.5" cy="4.9" r=".7" fill="currentColor" stroke="none" />
+      <circle cx="10.3" cy="5.7" r=".7" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export function IconChevronRight(props: IconProps) {
   return (
     <svg {...base(props)}>
