@@ -86,7 +86,7 @@ The detail drawer is a structured form. It does not render Markdown; notes are p
 
 ## Documentation and working agreements
 
-- `README.md` (English, the GitHub homepage) and `README.zh.md` (Chinese) are mirrors — update both together, and keep them short: a one-line intro, two preview images, concise features, install, keyboard and development. Preview images live in `docs/preview-main.png` and `docs/preview-drawer.png`; refresh them when the Today view or detail drawer changes visually.
+- `README.md` (English, the GitHub homepage) and `README.zh.md` (Chinese) are mirrors — update both together, and keep them short: a one-line intro, preview images, install, concise features, themes, keyboard and development. Preview images live in `docs/preview-main.png`, `docs/preview-drawer.png` and `docs/preview-themes.png`, and the hero icon is `docs/icon.png` (a copy of `src-tauri/icons/icon.png`); refresh them when the icon, Today view, detail drawer or theme panel changes visually.
 - This file is the single source of agent rules. `CLAUDE.md` only imports it; do not duplicate rules there.
 - Commit messages follow Conventional Commits in English (e.g. `feat(ui): ...`, `fix(db): ...`). One commit does one thing.
 - **Never run `git commit` or `git push` without the maintainer's explicit approval.**
