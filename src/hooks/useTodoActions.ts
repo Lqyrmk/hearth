@@ -203,7 +203,7 @@ function useTodoActionsImpl() {
             : `已安排到 ${formatMonthDay(input.scheduledFor, today)}`
           : "已记到「全部」";
 
-        toast(`${destination}「${title}」`, {
+        toast(`「${title}」${destination}`, {
           tone: "success",
           key,
           action: {
