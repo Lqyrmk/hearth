@@ -30,7 +30,7 @@ hearth is a personal desktop todo app built with Tauri 2, React 19, TypeScript a
 | `pnpm typecheck` | `tsc --noEmit` |
 | `pnpm build` | Type-check and build the frontend bundle |
 | `pnpm db:generate` | Generate a migration after editing `src/db/schema.ts` |
-| `pnpm tauri icon src-tauri/app-icon.png` | Regenerate app icons from the 1024×1024 source |
+| `pnpm tauri icon src-tauri/app-icon.svg` | Regenerate app icons from the 1024×1024 vector source |
 
 Before committing, run at least `pnpm test` and `pnpm typecheck`. If you touched migrations, the database or Rust code, also launch `pnpm tauri dev` and verify the behavior manually.
 
