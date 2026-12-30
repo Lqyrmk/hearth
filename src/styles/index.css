@@ -21,6 +21,12 @@
   --color-ember-soft: var(--ember-soft);
   --color-on-ember: var(--on-ember);
   --color-danger: var(--danger);
+  --color-tag-1: var(--tag-1);
+  --color-tag-2: var(--tag-2);
+  --color-tag-3: var(--tag-3);
+  --color-tag-4: var(--tag-4);
+  --color-tag-5: var(--tag-5);
+  --color-tag-6: var(--tag-6);
 
   --radius-xs: 5px;
   --radius-sm: 7px;
@@ -65,6 +71,14 @@
   --ember-soft: #fbeee5;
   --on-ember: #ffffff;
   --danger: #b42318;
+
+  /* 项目书签色：跨主题共用，固定 6 枚清透粉彩，只分浅色 / 深色两版，不随主题换。 */
+  --tag-1: #ef8b73;
+  --tag-2: #7fcf9f;
+  --tag-3: #66c2c8;
+  --tag-4: #8b9ce6;
+  --tag-5: #bb97e3;
+  --tag-6: #f095b1;
 
   --heat-0: #ece5da;
   --heat-1: #f7d5bb;
@@ -196,6 +210,13 @@
   --ember-soft: #2b1a11;
   --on-ember: #ffffff;
   --danger: #f27a6c;
+
+  --tag-1: #f7a590;
+  --tag-2: #93ddb2;
+  --tag-3: #86d6d8;
+  --tag-4: #a8b6f4;
+  --tag-5: #d0b6f1;
+  --tag-6: #f7a8c1;
 
   --heat-0: #241f1b;
   --heat-1: #4a2c19;

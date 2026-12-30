@@ -168,6 +168,15 @@ export function IconCopy(props: IconProps) {
   );
 }
 
+/** 项目书签：底部带缺口的小旗标，填充 currentColor。 */
+export function IconBookmark(props: IconProps) {
+  return (
+    <svg viewBox="0 0 8 11" fill="currentColor" {...props}>
+      <path d="M1 0h6a1 1 0 0 1 1 1v9.4L4 7.9 0 10.4V1a1 1 0 0 1 1-1Z" />
+    </svg>
+  );
+}
+
 /** 品牌符号：一小簇火苗。 */
 export function IconFlame(props: IconProps) {
   return (

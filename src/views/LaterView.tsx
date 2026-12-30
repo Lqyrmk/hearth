@@ -12,7 +12,6 @@ export function LaterView() {
   const { data: todos = [] } = useOpenTodos();
   const { data: lists = [] } = useLists();
 
-  const listNames = useMemo(() => new Map(lists.map((list) => [list.id, list.name])), [lists]);
   const items = useMemo(() => buildLater(todos, endOfMonth(today)), [todos, today]);
 
   const ids = useMemo(() => items.map((todo) => todo.id), [items]);
@@ -36,7 +35,7 @@ export function LaterView() {
       {items.length === 0 ? (
         <EmptyState title="没有更远的事情" hint="有截止日的和排到月底之后的会出现在这里" />
       ) : (
-        <TodoRows todos={items} today={today} listNames={listNames} />
+        <TodoRows todos={items} today={today} lists={lists} />
       )}
     </div>
   );

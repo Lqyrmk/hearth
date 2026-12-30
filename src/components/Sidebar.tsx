@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import packageJson from "../../package.json";
-import { IconFlame, IconPlus } from "@/components/icons";
+import { IconBookmark, IconFlame, IconPlus } from "@/components/icons";
 import { ThemePicker } from "@/components/ThemePicker";
 import {
   useCreateList,
@@ -11,6 +11,7 @@ import {
 import { endOfMonth, todayIso } from "@/domain/dates";
 import { buildLater, buildToday, openCountsByList } from "@/domain/today";
 import { cn } from "@/lib/cn";
+import { projectTagClass, type ProjectTagClass } from "@/lib/projectTag";
 import { useUi, type ViewKey } from "@/stores/ui";
 
 const VIEWS: { key: ViewKey; label: string }[] = [
@@ -74,11 +75,12 @@ export function Sidebar() {
       </div>
 
       <div className="flex flex-col gap-px overflow-y-auto px-2.5 pb-2">
-        {lists.map((list) => (
+        {lists.map((list, index) => (
           <NavItem
             key={list.id}
             label={list.name}
             count={listCounts.get(list.id) ?? 0}
+            marker={projectTagClass(index)}
             active={listFilter === list.id}
             onClick={() => {
               setListFilter(list.id);
@@ -100,11 +102,13 @@ export function Sidebar() {
 function NavItem({
   label,
   count,
+  marker,
   active,
   onClick,
 }: {
   label: string;
   count?: number;
+  marker?: ProjectTagClass;
   active: boolean;
   onClick: () => void;
 }) {
@@ -119,6 +123,9 @@ function NavItem({
           : "text-ink-soft hover:bg-surface/50 hover:text-ink",
       )}
     >
+      {marker ? (
+        <IconBookmark className={cn("mr-1.5 h-[10px] w-[7px] shrink-0", marker)} aria-hidden="true" />
+      ) : null}
       <span className="flex-1 truncate">{label}</span>
       {count ? (
         <span className="tnum text-[11px] text-ink-faint">{count}</span>

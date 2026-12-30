@@ -1,15 +1,18 @@
 import type { MouseEvent } from "react";
 import { Checkbox } from "@/components/Checkbox";
+import { IconBookmark } from "@/components/icons";
 import { completionBadge, dueTone, formatDueBadge } from "@/domain/due";
 import { formatScheduledBadge } from "@/domain/schedule";
 import type { IsoDate, Todo } from "@/domain/types";
 import { cn } from "@/lib/cn";
+import type { ProjectTagClass } from "@/lib/projectTag";
 
 interface TodoRowProps {
   todo: Todo;
   today: IsoDate;
   selected: boolean;
-  listName?: string | null;
+  /** undefined = 不显示项目列；null = 占位空列；对象 = 书签和项目名 */
+  project?: { name: string; tagClass: ProjectTagClass } | null;
   onSelect: () => void;
   onToggle: (done: boolean) => void;
   onContextMenu: (event: MouseEvent<HTMLDivElement>) => void;
@@ -19,7 +22,7 @@ export function TodoRow({
   todo,
   today,
   selected,
-  listName,
+  project,
   onSelect,
   onToggle,
   onContextMenu,
@@ -90,8 +93,25 @@ export function TodoRow({
           )}
         </span>
 
-        {listName ? (
-          <span className="max-w-[84px] truncate text-[11px] text-ink-faint">{listName}</span>
+        {project !== undefined ? (
+          <span
+            className={cn(
+              "flex min-h-[18px] w-20 shrink-0 items-center gap-1.5 border-l pl-2.5",
+              project ? "border-line/80" : "border-transparent",
+            )}
+          >
+            {project ? (
+              <>
+                <IconBookmark
+                  className={cn("h-[10px] w-[7px] shrink-0", project.tagClass)}
+                  aria-hidden="true"
+                />
+                <span className="min-w-0 truncate text-[11.5px] tracking-[0.01em] text-ink-soft">
+                  {project.name}
+                </span>
+              </>
+            ) : null}
+          </span>
         ) : null}
       </span>
     </div>

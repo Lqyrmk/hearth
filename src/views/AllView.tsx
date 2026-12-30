@@ -14,7 +14,6 @@ export function AllView() {
   const { data: todos = [] } = useOpenTodos();
   const { data: lists = [] } = useLists();
 
-  const listNames = useMemo(() => new Map(lists.map((list) => [list.id, list.name])), [lists]);
   const activeList = lists.find((list) => list.id === listFilter);
 
   const items = useMemo(() => {
@@ -45,7 +44,7 @@ export function AllView() {
       {items.length === 0 ? (
         <EmptyState title="没有未完成的条目" hint="所有事情都清空了" />
       ) : (
-        <TodoRows todos={items} today={today} listNames={listNames} />
+        <TodoRows todos={items} today={today} lists={lists} />
       )}
     </div>
   );
