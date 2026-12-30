@@ -21,7 +21,7 @@ Data is stored locally in `%APPDATA%\app.hearth.desktop\hearth.db` and kept acro
 ## Features
 
 - **Today** groups open todos into **Overdue**, **Leftovers** and **Today**, with deadlines and planned days shown as separate badges: deadlines read red when overdue, emphasised ink when due today and faint when later, while planned days stay muted.
-- **Projects**: each project gets a bookmark ribbon in the sidebar and a matching colour-coded bookmark with its name at the end of its rows. Dates always stay flush right, so rows without a project need no placeholder.
+- **Projects**: each project has an editable bookmark colour (random by default, or pick one of six pastel colours) shown in the sidebar and beside its rows. Open a project and the bookmark moves to the header, with an edit pencil for renaming, recolouring or deleting it; deleting a project keeps its todos. Dates always stay flush right, so rows without a project need no placeholder.
 - **Global capture**: press `Ctrl+Shift+Space` in any app to add a todo. Matching an open title offers **View existing** or **Create anyway** inline.
 - **52-week heatmap**: every created todo and every completion marks a day; completing an overdue todo asks whether to count today or backfill it.
 - **Fast actions**: right-click a row (or press `Shift+F10`) to open details, complete, schedule for today or delete. Actions leave a bottom bar with **Undo**.
