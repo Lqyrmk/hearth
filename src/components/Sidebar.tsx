@@ -135,7 +135,9 @@ function NavItem({
 }
 
 /**
- * 侧栏项目行：整行点击进入项目；悬停或键盘聚焦时右侧的计数让位给铅笔，点开编辑弹窗。
+ * 侧栏项目行：整行点击进入项目；待办计数常驻在行右边缘，与顶部导航的计数对齐在同一列。
+ * 编辑铅笔在计数旁边的固定 22px 槽位里（数字左侧），悬停或键盘聚焦时出现。
+ * 两者是并排的独立元素，不叠层，避免笔尖压住数字点不到。
  * 两个按钮是兄弟而不是嵌套，避免按钮套按钮导致的无障碍和点击问题。
  */
 function ProjectNavItem({
@@ -155,7 +157,7 @@ function ProjectNavItem({
     <div
       data-project-id={list.id}
       className={cn(
-        "group flex w-full items-center rounded-md pr-1 transition-colors duration-120",
+        "group flex w-full items-center rounded-md pr-2.5 transition-colors duration-120",
         active
           ? "bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.045)]"
           : "text-ink-soft hover:bg-surface/50 hover:text-ink",
@@ -174,21 +176,19 @@ function ProjectNavItem({
         <span className="min-w-0 flex-1 truncate">{list.name}</span>
       </button>
 
-      <span className="relative grid size-[22px] shrink-0 place-items-center">
-        {count ? (
-          <span className="tnum col-start-1 row-start-1 text-[11px] text-ink-faint transition-opacity group-hover:opacity-0 group-focus-within:opacity-0">
-            {count}
-          </span>
-        ) : null}
+      <span className="flex shrink-0 items-center gap-0.5">
         <button
           type="button"
           aria-label={`编辑项目「${list.name}」`}
           title="编辑项目"
           onClick={onEdit}
-          className="pointer-events-none col-start-1 row-start-1 grid size-[22px] place-items-center rounded-[7px] text-ink-faint opacity-0 transition-colors hover:bg-ink/10 hover:text-ink focus-visible:bg-ink/10 focus-visible:text-ink focus-visible:opacity-100 focus-visible:outline-none group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100"
+          className="pointer-events-none grid size-[22px] shrink-0 place-items-center rounded-[7px] text-ink-faint opacity-0 transition-[opacity,background-color,color] duration-120 hover:bg-ink/10 hover:text-ink focus-visible:bg-ink/10 focus-visible:text-ink focus-visible:opacity-100 focus-visible:outline-none group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100"
         >
           <IconPencil className="size-3" aria-hidden="true" />
         </button>
+        {count ? (
+          <span className="tnum min-w-3 text-right text-[11px] text-ink-faint">{count}</span>
+        ) : null}
       </span>
     </div>
   );
