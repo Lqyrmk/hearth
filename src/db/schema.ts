@@ -1,4 +1,5 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { PROJECT_COLORS } from "../domain/projectColor";
 
 /**
  * 存储层 schema —— 全库唯一真相。
@@ -13,6 +14,8 @@ import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 export const lists = sqliteTable("lists", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
+  /** 项目自己的书签色 token（tag-1..tag-6），不是按顺序现算的 */
+  color: text("color", { enum: PROJECT_COLORS }).notNull().default("tag-1"),
   position: integer("position").notNull().default(0),
   isInbox: integer("is_inbox", { mode: "boolean" }).notNull().default(false),
   createdAt: text("created_at").notNull(),

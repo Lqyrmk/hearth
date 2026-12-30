@@ -4,6 +4,7 @@ import { getDb } from "@/db/client";
 import { lists, todos, type ListRow, type TodoRow } from "@/db/schema";
 import { completionTimestampFor } from "@/domain/completion";
 import { toIsoDate } from "@/domain/dates";
+import { normalizeProjectColor } from "@/domain/projectColor";
 import type { DayCount, IsoDate, IsoInstant, Todo, TodoList } from "@/domain/types";
 
 /**
@@ -68,6 +69,7 @@ function toList(row: ListRow): TodoList {
   return {
     id: row.id,
     name: row.name,
+    color: normalizeProjectColor(row.color),
     position: row.position,
     isInbox: row.isInbox,
     createdAt: row.createdAt,
@@ -91,7 +93,10 @@ async function nextPosition(database: Awaited<ReturnType<typeof getDb>>, schedul
 export const repo: Repo = {
   async lists() {
     const db = await getDb();
-    const rows = await db.select().from(lists).orderBy(lists.position, lists.createdAt);
+    const rows = await db
+      .select()
+      .from(lists)
+      .orderBy(lists.position, lists.createdAt, lists.id);
     return rows.map(toList);
   },
 

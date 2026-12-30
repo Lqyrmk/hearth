@@ -6,9 +6,14 @@ export type IsoInstant = string;
 
 export type TodoStatus = "open" | "done";
 
+/** 项目书签色 token，对应 index.css 里的 --tag-1..6。 */
+export type ProjectColor = "tag-1" | "tag-2" | "tag-3" | "tag-4" | "tag-5" | "tag-6";
+
 export interface TodoList {
   id: string;
   name: string;
+  /** 用户选过或创建时随机分到的颜色，存在项目上，不随排序变化 */
+  color: ProjectColor;
   position: number;
   /** 预留给以后的 Inbox；v1 恒为 false */
   isInbox: boolean;

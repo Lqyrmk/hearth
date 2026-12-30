@@ -75,12 +75,12 @@ export function Sidebar() {
       </div>
 
       <div className="flex flex-col gap-px overflow-y-auto px-2.5 pb-2">
-        {lists.map((list, index) => (
+        {lists.map((list) => (
           <NavItem
             key={list.id}
             label={list.name}
             count={listCounts.get(list.id) ?? 0}
-            marker={projectTagClass(index)}
+            marker={projectTagClass(list.color)}
             active={listFilter === list.id}
             onClick={() => {
               setListFilter(list.id);

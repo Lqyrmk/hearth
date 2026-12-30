@@ -78,6 +78,7 @@ describe("todoPlace", () => {
     {
       id: "life",
       name: "生活",
+      color: "tag-1",
       position: 0,
       isInbox: false,
       createdAt: "2026-01-01T00:00:00.000Z",

@@ -46,10 +46,10 @@ export async function migrate(sqlite: Database): Promise<void> {
       try {
         await sqlite.execute(statement);
       } catch (error) {
-        // 两个窗口同时首次启动时，另一个可能已经建过表/索引。
-        // 只有 "already exists" 可以吞掉，其余错误必须暴露。
+        // 两个窗口同时首次启动时，另一个可能已经建过表/索引，或先加了同一列。
+        // 只有 "already exists" 和 "duplicate column name" 可以吞掉，其余错误必须暴露。
         const message = error instanceof Error ? error.message : String(error);
-        if (!/already exists/i.test(message)) throw error;
+        if (!/already exists|duplicate column name/i.test(message)) throw error;
       }
     }
 

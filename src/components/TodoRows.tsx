@@ -22,9 +22,9 @@ export function TodoRows({ todos, today, lists }: TodoRowsProps) {
   const projects = useMemo(
     () =>
       new Map(
-        (lists ?? []).map((list, index) => [
+        (lists ?? []).map((list) => [
           list.id,
-          { name: list.name, tagClass: projectTagClass(index) },
+          { name: list.name, tagClass: projectTagClass(list.color) },
         ]),
       ),
     [lists],
