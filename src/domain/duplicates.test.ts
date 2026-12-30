@@ -91,12 +91,12 @@ describe("todoPlace", () => {
 
     const overdue = makeTodo({ id: "b", title: "买牛奶", dueAt: "2026-12-19" });
     expect(todoPlace(overdue, lists, today)).toEqual({
-      listName: "未分类",
+      listName: "无项目",
       when: "已逾期 3 天",
     });
 
     const upcoming = makeTodo({ id: "c", title: "买牛奶", dueAt: "2027-01-05" });
-    expect(todoPlace(upcoming, lists, today)).toEqual({ listName: "未分类", when: "2027/1/5 到期" });
+    expect(todoPlace(upcoming, lists, today)).toEqual({ listName: "无项目", when: "2027/1/5 到期" });
   });
 
   it("falls back to the scheduled day when there is no due date", () => {
@@ -108,19 +108,19 @@ describe("todoPlace", () => {
 
     const past = makeTodo({ id: "b", title: "买菜", scheduledFor: "2026-12-16" });
     expect(todoPlace(past, lists, today)).toEqual({
-      listName: "未分类",
+      listName: "无项目",
       when: "安排在 12/16（已过）",
     });
 
     const tomorrow = makeTodo({ id: "c", title: "买菜", scheduledFor: "2026-12-23" });
     expect(todoPlace(tomorrow, lists, today)).toEqual({
-      listName: "未分类",
+      listName: "无项目",
       when: "安排在明天",
     });
   });
 
   it("says nothing about dates when neither is set", () => {
     const todo = makeTodo({ id: "a", title: "买菜" });
-    expect(todoPlace(todo, lists, today)).toEqual({ listName: "未分类", when: null });
+    expect(todoPlace(todo, lists, today)).toEqual({ listName: "无项目", when: null });
   });
 });

@@ -239,7 +239,7 @@ function DetailBody({ todo, onClose }: { todo: Todo; onClose: () => void }) {
                   }}
                   className="w-full appearance-none rounded-lg border border-line bg-surface px-3 py-2 text-[13.5px] text-ink outline-none transition-colors hover:border-line-strong focus:border-ember/70 focus:ring-2 focus:ring-ember/15"
                 >
-                  <option value="">未分类</option>
+                  <option value="">无项目</option>
                   {lists.map((list) => (
                     <option key={list.id} value={list.id}>
                       {list.name}

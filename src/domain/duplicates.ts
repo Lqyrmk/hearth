@@ -39,7 +39,7 @@ export function findOpenDuplicates(todos: Todo[], title: string): Todo[] {
 }
 
 export interface TodoPlace {
-  /** 所属项目名；未分类时是「未分类」 */
+  /** 所属项目名；没有项目时是「无项目」 */
   listName: string;
   /** 到期或安排日期的人话；两者都没有时为 null */
   when: string | null;
@@ -71,6 +71,6 @@ function whenLabel(todo: Todo, today: IsoDate): string | null {
 
 /** 把同名待办的位置说成人话：在哪个项目、什么时候到期/安排在哪天。 */
 export function todoPlace(todo: Todo, lists: TodoList[], today: IsoDate): TodoPlace {
-  const listName = lists.find((list) => list.id === todo.listId)?.name ?? "未分类";
+  const listName = lists.find((list) => list.id === todo.listId)?.name ?? "无项目";
   return { listName, when: whenLabel(todo, today) };
 }
