@@ -74,8 +74,8 @@ export function TodoRow({
                   className={cn(
                     "tnum rounded-[4px] px-1.5 text-[11px] leading-[18px] tracking-tight",
                     tone === "overdue" && "bg-danger/10 text-danger",
-                    tone === "today" && "bg-ember-soft text-ember",
-                    tone === "upcoming" && "text-ink-faint",
+                    tone === "today" && "bg-line font-medium text-ink",
+                    tone === "upcoming" && "bg-line/25 text-ink-faint",
                   )}
                 >
                   {formatDueBadge(todo.dueAt, today)}

@@ -20,7 +20,7 @@ Data is stored locally in `%APPDATA%\app.hearth.desktop\hearth.db` and kept acro
 
 ## Features
 
-- **Today** groups open todos into **Overdue**, **Leftovers** and **Today**, with deadlines and planned days shown as separate, colour-coded badges.
+- **Today** groups open todos into **Overdue**, **Leftovers** and **Today**, with deadlines and planned days shown as separate badges: deadlines read red when overdue, emphasised ink when due today and faint when later, while planned days stay muted.
 - **Global capture**: press `Ctrl+Shift+Space` in any app to add a todo. Matching an open title offers **View existing** or **Create anyway** inline.
 - **52-week heatmap**: every created todo and every completion marks a day; completing an overdue todo asks whether to count today or backfill it.
 - **Fast actions**: right-click a row (or press `Shift+F10`) to open details, complete, schedule for today or delete. Actions leave a bottom bar with **Undo**.
