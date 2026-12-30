@@ -11,7 +11,7 @@ interface TodoRowProps {
   todo: Todo;
   today: IsoDate;
   selected: boolean;
-  /** undefined = 不显示项目列；null = 占位空列；对象 = 书签和项目名 */
+  /** 项目书签；没有项目时为空，不占位。 */
   project?: { name: string; tagClass: ProjectTagClass } | null;
   onSelect: () => void;
   onToggle: (done: boolean) => void;
@@ -55,7 +55,19 @@ export function TodoRow({
         {todo.title}
       </span>
 
-      <span className="flex shrink-0 items-center gap-2 pt-[3px]">
+      <span className="flex shrink-0 items-start gap-2.5 pt-[3px]">
+        {project ? (
+          <span className="flex min-h-[18px] max-w-24 items-center gap-1.5">
+            <IconBookmark
+              className={cn("h-[10px] w-[7px] shrink-0", project.tagClass)}
+              aria-hidden="true"
+            />
+            <span className="min-w-0 truncate text-[11.5px] tracking-[0.01em] text-ink-soft">
+              {project.name}
+            </span>
+          </span>
+        ) : null}
+
         <span className="flex items-center gap-1.5">
           {todo.status === "done" ? (
             completion ? (
@@ -92,27 +104,6 @@ export function TodoRow({
             </>
           )}
         </span>
-
-        {project !== undefined ? (
-          <span
-            className={cn(
-              "flex min-h-[18px] w-20 shrink-0 items-center gap-1.5 border-l pl-2.5",
-              project ? "border-line/80" : "border-transparent",
-            )}
-          >
-            {project ? (
-              <>
-                <IconBookmark
-                  className={cn("h-[10px] w-[7px] shrink-0", project.tagClass)}
-                  aria-hidden="true"
-                />
-                <span className="min-w-0 truncate text-[11.5px] tracking-[0.01em] text-ink-soft">
-                  {project.name}
-                </span>
-              </>
-            ) : null}
-          </span>
-        ) : null}
       </span>
     </div>
   );

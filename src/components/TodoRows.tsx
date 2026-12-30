@@ -8,7 +8,7 @@ import { useUi } from "@/stores/ui";
 interface TodoRowsProps {
   todos: Todo[];
   today: IsoDate;
-  /** 不传就不显示项目列；传了之后没有项目的条目也会占住空列，保证日期胶囊对齐。 */
+  /** 项目书签和颜色映射的来源；不传时所有行都不显示项目标签。 */
   lists?: TodoList[];
 }
 
@@ -45,9 +45,7 @@ export function TodoRows({ todos, today, lists }: TodoRowsProps) {
           todo={todo}
           today={today}
           selected={selectedId === todo.id}
-          project={
-            lists ? (todo.listId ? (projects.get(todo.listId) ?? null) : null) : undefined
-          }
+          project={todo.listId ? (projects.get(todo.listId) ?? null) : null}
           onSelect={() => {
             select(todo.id);
             openDetail(todo.id);
