@@ -44,6 +44,11 @@ export interface CompletionPrompt {
   overdue: boolean;
 }
 
+/** 项目弹窗：listId 为 null 时是新建，否则编辑对应项目。 */
+export interface ProjectEditorState {
+  listId: string | null;
+}
+
 interface UiState {
   view: ViewKey;
   setView: (view: ViewKey) => void;
@@ -76,6 +81,11 @@ interface UiState {
   completionPrompt: CompletionPrompt | null;
   askCompletion: (prompt: CompletionPrompt) => void;
   dismissCompletion: () => void;
+
+  /** 非空时显示新建 / 编辑项目弹窗；弹窗开着时全局快捷键让位 */
+  projectEditor: ProjectEditorState | null;
+  openProjectEditor: (listId: string | null) => void;
+  closeProjectEditor: () => void;
 
   toasts: Toast[];
   toast: (message: string, options?: ToastOptions) => void;
@@ -120,6 +130,10 @@ export const useUi = create<UiState>((set) => ({
   completionPrompt: null,
   askCompletion: (completionPrompt) => set({ completionPrompt }),
   dismissCompletion: () => set({ completionPrompt: null }),
+
+  projectEditor: null,
+  openProjectEditor: (listId) => set({ projectEditor: { listId }, contextMenu: null }),
+  closeProjectEditor: () => set({ projectEditor: null }),
 
   toasts: [],
 

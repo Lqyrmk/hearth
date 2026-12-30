@@ -1,12 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
-import { repo, type NewTodoInput, type TodoPatch } from "@/data/repo";
+import {
+  repo,
+  type ListPatch,
+  type NewListInput,
+  type NewTodoInput,
+  type TodoPatch,
+} from "@/data/repo";
 import { todayIso } from "@/domain/dates";
 import { findOpenDuplicates } from "@/domain/duplicates";
 import type { IsoDate, IsoInstant, Todo } from "@/domain/types";
 
 export const qk = {
   lists: ["lists"] as const,
+  listUsage: ["listUsage"] as const,
   open: ["todos", "open"] as const,
   done: ["todos", "done"] as const,
   heatmap: (from: IsoDate, to: IsoDate) => ["heatmap", from, to] as const,
@@ -14,6 +21,10 @@ export const qk = {
 
 export function useLists() {
   return useQuery({ queryKey: qk.lists, queryFn: () => repo.lists() });
+}
+
+export function useListUsage() {
+  return useQuery({ queryKey: qk.listUsage, queryFn: () => repo.listUsage() });
 }
 
 export function useOpenTodos() {
@@ -34,6 +45,7 @@ function useRefresh() {
   return () => {
     void queryClient.invalidateQueries({ queryKey: ["todos"] });
     void queryClient.invalidateQueries({ queryKey: ["heatmap"] });
+    void queryClient.invalidateQueries({ queryKey: qk.listUsage });
   };
 }
 
@@ -182,8 +194,29 @@ export function useSetScheduled() {
 export function useCreateList() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (name: string) => repo.createList(name),
+    mutationFn: (input: NewListInput) => repo.createList(input),
     onSettled: () => queryClient.invalidateQueries({ queryKey: qk.lists }),
+  });
+}
+
+export function useUpdateList() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: ListPatch }) => repo.updateList(id, patch),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: qk.lists }),
+  });
+}
+
+/** 删除项目会连带把待办改为无项目，所以列表、待办和用量都要刷新。 */
+export function useDeleteList() {
+  const queryClient = useQueryClient();
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (id: string) => repo.deleteList(id),
+    onSettled: () => {
+      refresh();
+      void queryClient.invalidateQueries({ queryKey: qk.lists });
+    },
   });
 }
 

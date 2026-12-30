@@ -159,6 +159,26 @@ export function IconTrash(props: IconProps) {
   );
 }
 
+export function IconPencil(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M10.8 2.8l2.4 2.4M3 13l.6-2.9 7.1-7.1a1 1 0 0 1 1.4 0l.9.9a1 1 0 0 1 0 1.4L5.9 12.4 3 13Z" />
+    </svg>
+  );
+}
+
+/** 随机选色用的骰子。 */
+export function IconDice(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="2.6" y="2.6" width="10.8" height="10.8" rx="2.4" />
+      <circle cx="5.7" cy="5.7" r=".8" fill="currentColor" stroke="none" />
+      <circle cx="8" cy="8" r=".8" fill="currentColor" stroke="none" />
+      <circle cx="10.3" cy="10.3" r=".8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export function IconCopy(props: IconProps) {
   return (
     <svg {...base(props)}>

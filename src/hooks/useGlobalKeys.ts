@@ -32,6 +32,9 @@ export function useGlobalKeys() {
       // 完成日期弹窗开着时，键盘只交给弹窗（按钮、Esc 取消）。
       if (state.completionPrompt) return;
 
+      // 项目弹窗开着时，键盘交给弹窗（输入、选色、按钮、Esc 关闭）。
+      if (state.projectEditor) return;
+
       // 右键菜单开着时，键盘交给菜单（方向键、Enter、Esc）。
       if (state.contextMenu) return;
 

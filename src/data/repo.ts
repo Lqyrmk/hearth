@@ -1,11 +1,11 @@
-import { and, desc, eq, gte, isNotNull, isNull, lte, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 import { getDb } from "@/db/client";
 import { lists, todos, type ListRow, type TodoRow } from "@/db/schema";
 import { completionTimestampFor } from "@/domain/completion";
 import { toIsoDate } from "@/domain/dates";
 import { normalizeProjectColor } from "@/domain/projectColor";
-import type { DayCount, IsoDate, IsoInstant, Todo, TodoList } from "@/domain/types";
+import type { DayCount, IsoDate, IsoInstant, ProjectColor, Todo, TodoList } from "@/domain/types";
 
 /**
  * 数据网关。UI 只认这个对象，永远不直接拼 SQL。
@@ -26,8 +26,22 @@ export type TodoPatch = Partial<
   Pick<Todo, "title" | "notes" | "listId" | "dueAt" | "scheduledFor">
 >;
 
+export interface NewListInput {
+  name: string;
+  color: ProjectColor;
+}
+
+export type ListPatch = Partial<Pick<TodoList, "name" | "color">>;
+
+/** 一个项目里未完成 / 已完成待办的数量，用于删除确认和提示。 */
+export interface ListUsage {
+  open: number;
+  done: number;
+}
+
 export interface Repo {
   lists(): Promise<TodoList[]>;
+  listUsage(): Promise<Record<string, ListUsage>>;
   openTodos(): Promise<Todo[]>;
   doneTodos(limit?: number): Promise<Todo[]>;
   heatmap(from: IsoDate, to: IsoDate): Promise<DayCount[]>;
@@ -43,7 +57,10 @@ export interface Repo {
   remove(id: string): Promise<void>;
   restore(id: string): Promise<void>;
   setScheduled(id: string, date: IsoDate | null): Promise<void>;
-  createList(name: string): Promise<void>;
+  createList(input: NewListInput): Promise<void>;
+  updateList(id: string, patch: ListPatch): Promise<void>;
+  /** 只删项目并把待办改成无项目，不删除任何待办。 */
+  deleteList(id: string): Promise<void>;
 }
 
 function toTodo(row: TodoRow): Todo {
@@ -98,6 +115,24 @@ export const repo: Repo = {
       .from(lists)
       .orderBy(lists.position, lists.createdAt, lists.id);
     return rows.map(toList);
+  },
+
+  async listUsage() {
+    const db = await getDb();
+    const rows = await db
+      .select({ listId: todos.listId, status: todos.status, total: count() })
+      .from(todos)
+      .where(and(isNotNull(todos.listId), isNull(todos.deletedAt)))
+      .groupBy(todos.listId, todos.status);
+
+    const usage: Record<string, ListUsage> = {};
+    for (const row of rows) {
+      if (!row.listId) continue;
+      const entry = usage[row.listId] ?? { open: 0, done: 0 };
+      entry[row.status] = Number(row.total);
+      usage[row.listId] = entry;
+    }
+    return usage;
   },
 
   async openTodos() {
@@ -281,7 +316,7 @@ export const repo: Repo = {
       .where(eq(todos.id, id));
   },
 
-  async createList(name) {
+  async createList(input) {
     const db = await getDb();
     const [row] = await db
       .select({ max: sql<number>`coalesce(max(${lists.position}), 0)` })
@@ -289,10 +324,32 @@ export const repo: Repo = {
 
     await db.insert(lists).values({
       id: uuidv7(),
-      name: name.trim(),
+      name: input.name.trim(),
+      color: normalizeProjectColor(input.color),
       position: Number(row?.max ?? 0) + 1,
       isInbox: false,
       createdAt: new Date().toISOString(),
     });
+  },
+
+  async updateList(id, patch) {
+    const db = await getDb();
+    const fields: Partial<{ name: string; color: ProjectColor }> = {};
+    const name = patch.name?.trim();
+    if (name) fields.name = name;
+    if (patch.color) fields.color = normalizeProjectColor(patch.color);
+    if (Object.keys(fields).length === 0) return;
+
+    await db.update(lists).set(fields).where(eq(lists.id, id));
+  },
+
+  async deleteList(id) {
+    const db = await getDb();
+    const stamp = new Date().toISOString();
+
+    // 先把待办（包括软删除的）解除项目归属并刷新 updated_at，再删项目。
+    // 外键的 ON DELETE SET NULL 仍保留作兜底。
+    await db.update(todos).set({ listId: null, updatedAt: stamp }).where(eq(todos.listId, id));
+    await db.delete(lists).where(eq(lists.id, id));
   },
 };

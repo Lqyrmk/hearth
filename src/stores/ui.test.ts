@@ -108,3 +108,25 @@ describe("context menu store", () => {
     expect(useUi.getState().selectedId).toBe("todo-1");
   });
 });
+
+describe("project editor store", () => {
+  beforeEach(() => {
+    useUi.setState({ projectEditor: null, contextMenu: null });
+  });
+
+  it("opens for creation with a null list id and closes again", () => {
+    useUi.getState().openProjectEditor(null);
+    expect(useUi.getState().projectEditor).toEqual({ listId: null });
+
+    useUi.getState().closeProjectEditor();
+    expect(useUi.getState().projectEditor).toBeNull();
+  });
+
+  it("opens for an existing list and closes any open context menu", () => {
+    useUi.getState().openContextMenu("todo-1", 120, 90);
+    useUi.getState().openProjectEditor("list-1");
+
+    expect(useUi.getState().projectEditor).toEqual({ listId: "list-1" });
+    expect(useUi.getState().contextMenu).toBeNull();
+  });
+});

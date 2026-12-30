@@ -27,6 +27,7 @@
   --color-tag-4: var(--tag-4);
   --color-tag-5: var(--tag-5);
   --color-tag-6: var(--tag-6);
+  --color-on-tag: var(--on-tag);
 
   --radius-xs: 5px;
   --radius-sm: 7px;
@@ -79,6 +80,8 @@
   --tag-4: #8b9ce6;
   --tag-5: #bb97e3;
   --tag-6: #f095b1;
+  /* 落在粉彩选点上的勾选图标：深墨在浅色 / 深色主题下都有足够对比度，固定不随主题变。 */
+  --on-tag: #14201a;
 
   --heat-0: #ece5da;
   --heat-1: #f7d5bb;

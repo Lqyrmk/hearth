@@ -3,12 +3,13 @@ import { listen } from "@tauri-apps/api/event";
 import { useEffect } from "react";
 import { CompletionDialog } from "@/components/CompletionDialog";
 import { DetailDrawer } from "@/components/DetailDrawer";
+import { ProjectDialog } from "@/components/ProjectDialog";
 import { QuickAdd } from "@/components/QuickAdd";
 import { Sidebar } from "@/components/Sidebar";
 import { TitleBar } from "@/components/TitleBar";
 import { Toasts } from "@/components/Toasts";
 import { TodoContextMenu } from "@/components/TodoContextMenu";
-import { qk } from "@/data/queries";
+import { qk, useLists } from "@/data/queries";
 import { repo } from "@/data/repo";
 import { useGlobalKeys } from "@/hooks/useGlobalKeys";
 import { todayIso } from "@/domain/dates";
@@ -23,9 +24,20 @@ import { TodayView } from "@/views/TodayView";
 export function App() {
   const view = useUi((state) => state.view);
   const listFilter = useUi((state) => state.listFilter);
+  const setListFilter = useUi((state) => state.setListFilter);
+  const { data: lists = [], isSuccess: listsLoaded } = useLists();
+  /** 过滤的项目已经不在列表里时，不能拿旧 id 去建待办（外键会拒绝）。 */
+  const quickAddListId =
+    listFilter && lists.some((list) => list.id === listFilter) ? listFilter : null;
   const queryClient = useQueryClient();
 
   useGlobalKeys();
+
+  // 项目在别处被删掉时，清掉悬空的过滤，避免「全部」显示着项目过滤的残影。
+  useEffect(() => {
+    if (!listsLoaded || listFilter === null) return;
+    if (!lists.some((list) => list.id === listFilter)) setListFilter(null);
+  }, [listsLoaded, lists, listFilter, setListFilter]);
 
   // 跟随系统明暗
   useEffect(() => watchSystemTheme(), []);
@@ -105,7 +117,7 @@ export function App() {
         {view === "today" || view === "all" ? (
           <div className="shrink-0">
             <div className="mx-auto w-full max-w-[720px] px-7">
-              <QuickAdd scheduledFor={view === "today" ? today : null} listId={listFilter} />
+              <QuickAdd scheduledFor={view === "today" ? today : null} listId={quickAddListId} />
             </div>
           </div>
         ) : null}
@@ -114,6 +126,7 @@ export function App() {
       <DetailDrawer />
       <TodoContextMenu />
       <CompletionDialog />
+      <ProjectDialog />
       <Toasts />
     </div>
   );
