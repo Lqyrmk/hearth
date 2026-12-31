@@ -21,18 +21,26 @@ Data is stored locally in `%APPDATA%\app.hearth.desktop\hearth.db` and kept acro
 ## Features
 
 - **Today** groups open todos into **Overdue**, **Leftovers** and **Today**, with deadlines and planned days shown as separate badges: deadlines read red when overdue, emphasised ink when due today and faint when later, while planned days stay muted.
-- **Projects**: each project has an editable bookmark colour (random by default, or pick one of six pastel colours) shown in the sidebar and beside its rows. Open a project and the bookmark moves to the header, with an edit pencil for renaming, recolouring or deleting it; deleting a project keeps its todos. Dates always stay flush right, so rows without a project need no placeholder.
+- **Projects**: each project has its own bookmark colour, shown in the sidebar and beside its rows. Open a project and the bookmark moves next to the header, where the pencil renames, recolours or deletes it. Dates stay flush right, so rows without a project need no placeholder.
 - **Global capture**: press `Ctrl+Shift+Space` in any app to add a todo. Matching an open title offers **View existing** or **Create anyway** inline.
 - **52-week heatmap**: every created todo and every completion marks a day; completing an overdue todo asks whether to count today or backfill it.
 - **Fast actions**: right-click a row (or press `Shift+F10`) to open details, complete, schedule for today or delete. Actions leave a bottom bar with **Undo**.
 - **Detail drawer**: planned day, deadline, project and notes, with date-conflict hints and one-click fixes; date fields use a built-in month calendar.
 - **Stats**: full-year activity heatmap coloured by the current theme.
 
+## Projects
+
+Create a project from the sidebar, pick one of six pastel bookmark colours or let hearth prefer a colour no other project uses, then rename, recolour or delete it from the pencil on a sidebar row or in the project header. Deleting a project keeps all of its todos and simply sets them back to no project.
+
+![hearth six pastel bookmark colours in the sidebar across four theme variants](./docs/preview-colors.png)
+
+![hearth project dialog in light and dark mode](./docs/preview-projects.png)
+
 ## Themes
 
 Six colour schemes — **Ember** (default), **Mist**, **Moss**, **Celadon**, **Rose** and **Mono** — each with light and dark variants. The theme button at the bottom of the sidebar opens a palette panel where every card shows a mini app preview and five colour swatches; picking one applies it live across the app and the capture window. Light, dark and follow-system modes live in the same panel.
 
-![hearth theme picker with six colour schemes in dark mode](./docs/preview-themes.png)
+![hearth theme picker in light and dark mode, with six colour schemes](./docs/preview-themes.png)
 
 ## Keyboard
 
